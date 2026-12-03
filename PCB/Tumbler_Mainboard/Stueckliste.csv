@@ -203,7 +203,7 @@ TP13;TP_DIR_A;TestPoint:TestPoint_Pad_D1.0mm;Ja;;;
 TP14;TP_PWMA;TestPoint:TestPoint_Pad_D1.0mm;Ja;;;
 TP15;TP_INT1;TestPoint:TestPoint_Pad_D1.0mm;Ja;;;
 U1;AP63205WU;Package_TO_SOT_SMD:TSOT-23-6;Ja;;https://www.diodes.com/datasheet/download/AP63200-AP63201-AP63203-AP63205.pdf;C2071056
-U2;AP63201WU-7;Package_TO_SOT_SMD:TSOT-23-6;Ja;"Rev 2.5b: einstellbare Version (AP63203WU bei JLC nicht lagernd); Vout = 0,8 V x (1+R93/R94) = 3,31 V";https://www.diodes.com/datasheet/download/AP63200-AP63201-AP63203-AP63205.pdf;C2071044
+U2;AP63200WU-7;Package_TO_SOT_SMD:TSOT-23-6;Ja;"Rev 2.5d: AP63200WU-7 (AP63201/AP63203 bei JLC nicht lagernd), gleiche Pinbelegung/500 kHz, PFM bei kleiner Last; Vout = 0,8 V x (1+R93/R94) = 3,31 V";https://www.diodes.com/datasheet/download/AP63200-AP63201-AP63203-AP63205.pdf;C2071868
 U3;ESP32-S3-WROOM-1-N8;RF_Module:ESP32-S3-WROOM-1;Ja;;https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf;C2913198
 U4;USBLC6-2SC6;Package_TO_SOT_SMD:SOT-23-6;Ja;;https://www.st.com/resource/en/datasheet/usblc6-2.pdf;C7519
 U5;ICM-42670-P;Package_LGA:LGA-14_3x2.5mm_P0.5mm_LayoutBorder3x4y;Ja;"TDK ICM-42670-P, 14-LGA; 3,3 V; Adresse 0x68";https://invensense.tdk.com/wp-content/uploads/2021/07/ds-000451_icm-42670-p-datasheet.pdf;C3288646

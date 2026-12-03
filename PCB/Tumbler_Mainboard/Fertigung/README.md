@@ -1,4 +1,4 @@
-# Hauptplatine Rev. 2.5c bei JLCPCB bestellen
+# Hauptplatine Rev. 2.5d bei JLCPCB bestellen
 
 ## Dateien für den Upload
 
@@ -6,11 +6,11 @@ Für das Fahrzeug ist **3S** der Standard. Als PCB-Datei in beiden Varianten `Ge
 
 | Bestückung | BOM | CPL | SMD oben / unten |
 |---|---|---|---:|
-| **Standard PCBA beidseitig · 3S** | [BOM_JLC_beidseitig.csv](BOM_JLC_beidseitig.csv) | [CPL_JLC_beidseitig.csv](CPL_JLC_beidseitig.csv) | 168 / 15 |
-| Standard PCBA beidseitig · 2S | [BOM_JLC_2S_beidseitig.csv](BOM_JLC_2S_beidseitig.csv) | [CPL_JLC_2S_beidseitig.csv](CPL_JLC_2S_beidseitig.csv) | 168 / 20 |
-| Optional nur Oberseite · Standard PCBA | [BOM_JLC.csv](BOM_JLC.csv) | [CPL_JLC.csv](CPL_JLC.csv) | 168 / 0 |
+| **Standard PCBA nur Oberseite · 3S (empfohlen)** | [BOM_JLC.csv](BOM_JLC.csv) | [CPL_JLC.csv](CPL_JLC.csv) | 180 / 0 |
+| Standard PCBA beidseitig · 3S | [BOM_JLC_beidseitig.csv](BOM_JLC_beidseitig.csv) | [CPL_JLC_beidseitig.csv](CPL_JLC_beidseitig.csv) | 180 / 3 |
+| Standard PCBA beidseitig · 2S | [BOM_JLC_2S_beidseitig.csv](BOM_JLC_2S_beidseitig.csv) | [CPL_JLC_2S_beidseitig.csv](CPL_JLC_2S_beidseitig.csv) | 180 / 8 |
 
-Bei beidseitiger Bestellung J1, J3, J5 und SW4 anhand von [Selbst_bestuecken.csv](Selbst_bestuecken.csv) separat beschaffen und nach dem Reflow löten. Bei einseitiger Bestellung zusätzlich die zur Variante gehörenden Teile der Unterseite löten, einschließlich R90/R91. Für 2S-Laden wird dort auch C30 benötigt.
+Seit Rev. 2.5d sitzen alle Teile außer dem 2S/3S-Block (R87–R92, D14) und C30 auf der Oberseite. Empfohlen ist deshalb der **einseitige** Auftrag (spart Rüstkosten und Schablone der Unterseite). Danach von Hand löten (siehe [Selbst_bestuecken.csv](Selbst_bestuecken.csv)): J1, J3, J5, SW4 (THT), auf der Unterseite **R90, R91 und C30** (0603); bei 2S zusätzlich R87, R88, R89, R92 (0 Ω) und D14.
 
 JLC listet U3, U5, U10 und die acht RGB-LEDs D6–D13 als **Standard Only**. Das gilt auch für den einseitigen Auftrag. Den [Liniensensor](../../Liniensensor_Redesign/Fertigung/README.md) als eigenen zweilagigen Economic-Auftrag anlegen. Stückpreise, Rüstkosten und Bestand ergeben sich aus Stückzahl und Warenkorb.
 

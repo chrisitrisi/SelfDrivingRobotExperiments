@@ -154,3 +154,12 @@ Verbleibende DRC-Fehler (bekannt/akzeptiert): 8 x hole_clearance J4 (USB-C-Herst
 7 x courtyards_overlap: J12/J13, H4/J12, H4/J13, U9/J12, C41/U13, U11/C31, U3/J6.
 Warnungen: Siebdruck (Textgröße/-stärke, Überlappungen), 28 kurze tote Leiterbahnstücke (Altbestand), 16 Footprint ≠ Bibliothek (gewollt, 3D-Pfade).
 Netzliste: Tumbler_Rev2.5.net
+
+Rev 2.5d (03.12.2026)
+=====================
+Änderungen: R79–R86, C69–C72 von B.Cu auf F.Cu (neue Lage, neu angebunden, 14 Vias zusätzlich, alte Stummel entfernt).
+U2 AP63200WU-7 (C2071868) statt AP63201WU-7. Bestückungstexte R79/R80/R82/R84/C70/C72 ausgeblendet.
+KiCad 10.0.8 (kicad-cli, Zonen neu gefüllt): DRC 0 Fehler, 0 offene Verbindungen, 0 Paritätsfehler (DRC_Rev2.5d.json).
+Warnungen außer Bibliotheks-Hinweisen: 17 silk_overlap, 14 silk_over_copper, 14 silk_edge_clearance, 5 track_dangling (wie 2.5c).
+ERC 0 Fehler (ERC_Rev2.5d.json; footprint_link_issues nur wegen fehlender globaler Bibliotheken auf dem Prüfrechner).
+Gerber gegen 2.5c: Kontur pixelgleich, Unterschiede nur an den verschobenen Teilen.
