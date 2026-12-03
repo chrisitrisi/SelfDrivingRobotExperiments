@@ -8158,7 +8158,7 @@
 				)
 			)
 		)
-		(property "Value" "AP63201WU-7"
+		(property "Value" "AP63200WU-7"
 			(at 99.06 190.5 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8200,7 +8200,7 @@
 				)
 			)
 		)
-		(property "LCSC PN" "C2071044"
+		(property "LCSC PN" "C2071868"
 			(at 99.06 198.12 0)
 			(hide yes)
 			(show_name no)
@@ -14120,7 +14120,7 @@
 		(color 0 0 0 0)
 		(uuid "4bc3604a-0708-4f34-9ce4-8bd3d4294d06")
 	)
-	(text "U2: AP63201WU-7 (einstellbar, 1,1 MHz) statt AP63203WU - AP63203 ist bei JLCPCB nicht lagernd.\nVout = 0,8 V x (1 + R93/R94) = 0,8 x (1 + 47k/15k) = 3,31 V (beide JLC-Basic-Teile)"
+	(text "U2: AP63200WU-7 (einstellbar, 500 kHz, PFM bei kleiner Last) - AP63201/AP63203 sind bei JLCPCB nicht lagernd (Rev 2.5d).\nVout = 0,8 V x (1 + R93/R94) = 0,8 x (1 + 47k/15k) = 3,31 V (beide JLC-Basic-Teile)"
 		(exclude_from_sim no)
 		(at 58.42 220.98 0)
 		(effects

@@ -1,20 +1,26 @@
-# Tumbler – Hauptplatine Rev. 2.5c (Schaltplan + Layout)
+# Tumbler – Hauptplatine Rev. 2.5d (Schaltplan + Layout)
 
-Das Projekt über **Tumbler2_Redesign.kicad_pro** in KiCad 10 öffnen. **Tumbler2_Redesign.pdf** zeigt die acht aktuellen Blätter (Rev. 2.5c, 28.11.2026).
+Das Projekt über **Tumbler2_Redesign.kicad_pro** in KiCad 10 öffnen. **Tumbler2_Redesign.pdf** zeigt die acht aktuellen Blätter (Rev. 2.5d, 03.12.2026).
 
 - Blatt 2: USB-C-Freigabe, 2S-Ladegerät, VBUS-Erkennung. Blatt 7: Pack, Verpolschutz, Schalter, Fahrabschaltung und Spannungsregler.
 - Blatt 5: ICM-42670-P, TB6612FNG, Motorencoder und externer Ultraschall. Blatt 8: I²C-Multiplexer TCA9548A und Lötpads J8–J15 für acht ToF-Sensoren (VL53L0X/GY-530).
 - Blatt 7, Block 05: **2S/3S-Brücken** R87, R88, R89, R92 (0 Ω) mit R90/R91 und D14.
 - README_Schaltplan.md: 2S/3S-Umbau mit Rechnung, Betriebsarten, Stecker, Adressen, Firmware und offene Hardwaretests. Stueckliste.csv nennt Wert, Bestückung, Footprint und Spezifikation. Pinbelegung.csv beschreibt den bestehenden Liniensensor.
-## Rev. 2.5c · 28.11.2026
+## Rev. 2.5d · 03.12.2026 (Grundlage Rev. 2.5c vom 28.11.2026)
 
 **3S ist die Standardbestückung.** R87, R88, R89, R92 und D14 (SMBJ8.5A, nur über R92 angeschlossen) bleiben frei. Die KiCad-Variante `2S` bestückt diese vier 0-Ω-Brücken und D14. R90 und R91 gehören in beide Varianten. Akku und USB vor jeder Umrüstung trennen. 3S extern laden. Die 2S-Ladefunktion benötigt OFF, einen passenden Pack-NTC und eine geeignete USB-C-Quelle.
 
-Die [Fertigungsanleitung](Fertigung/README.md) nennt die zusammengehörigen Dateien für beide Varianten. Das Hauptboard benötigt für die ausgewählten Bauteile JLC Standard PCBA. Der Liniensensor bleibt ein eigener Economic-Auftrag.
+Bis auf den 2S/3S-Block (R87–R92, D14) und C30 sind alle Bauteile auf der Oberseite; JLC bestückt deshalb nur oben, R90, R91 und C30 werden von Hand gelötet. Die [Fertigungsanleitung](Fertigung/README.md) nennt die zusammengehörigen Dateien. Das Hauptboard benötigt für die ausgewählten Bauteile JLC Standard PCBA. Der Liniensensor bleibt ein eigener Economic-Auftrag.
 
 C69 sitzt weiter von der H4-Stütze entfernt. Der NTC-Anschluss an TP8 wurde neu geführt und die benachbarte Kupferengstelle beseitigt. Die zwei Massevias nahe D14.2 liegen außerhalb der Lötfläche. Für die Passprobe mit Akku und Kabelbaum steht im Mechanikordner eine bestückte 3S-Baugruppe zur Verfügung.
 
 ### Frühere Revisionen
+
+- **Rev. 2.5d (03.12.2026)**
+  - R79–R86 (I²C-Pull-ups CH4–CH7), C69–C71 (5 V an J12–J15) und C72 (U9-Eingang) von der Unter- auf die Oberseite verschoben und neu angebunden (14 zusätzliche Vias). Unten bleiben nur der 2S/3S-Block R87–R92/D14 und C30 (Bootstrap direkt unter U12) → JLC-Auftrag nur Oberseite möglich.
+  - Bestückungstexte von R79, R80, R82, R84, C70 und C72 ausgeblendet (kein Platz), siehe Bestückungsplan.
+  - **U2 AP63200WU-7 (C2071868)** statt AP63201WU-7 (bei JLC nicht lagernd). Gleiche Pinbelegung, 0,8 V Referenz und 500 kHz; Unterschied nur PFM bei kleiner Last. Teiler R93/R94 unverändert.
+  - KiCad 10.0.8: ERC 0, DRC 0 Fehler, 0 offene Verbindungen, 0 Paritätsfehler. Mechanik/STEP-Baugruppe noch Stand 2.5c.
 
 - **Rev. 2.5b (28.11.2026)**
   - BQ25886-Leistungsschleife kompakt: C36/C37 (SYS) direkt an Pin 15/16, L3 ~2 mm vom SW-Pin, C40 (BAT) nah, C30 (BTST) und C31 (REGN) direkt am IC, R49/R50 jetzt 0402 unter U12. C72 (1 µF) direkt an U9-Eingang.
