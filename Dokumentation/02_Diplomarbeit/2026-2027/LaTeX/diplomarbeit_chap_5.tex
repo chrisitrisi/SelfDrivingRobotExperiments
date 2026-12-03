@@ -23,14 +23,56 @@ Um deterministische Regelzyklen zu garantieren, werden langsame, blockierende I\
 \midrule
 \texttt{ControlTask} & 1 & 6 & \qty{10}{\milli\second} & \qty{4}{\kibi\byte} & Encoder-PCNT, Odometrie, ADC1-Linie, PID-Regler, PWM-Ausgabe \\
 \texttt{SafetyTask} & 1 & 7 & \qty{10}{\milli\second} & \qty{2}{\kibi\byte} & Not-Aus bei $d_{\min} < \qty{60}{\milli\meter}$, Timeout-Watchdog, Akkuspannung \\
-\texttt{LidarImuTask} & 0 & 5 & \qty{40}{\milli\second} & \qty{4}{\kibi\byte} & I\textsuperscript{2}C-Abfrage 8$\times$ VL53L0X + LSM6DSV, Median-/EMA-Filter \\
+\texttt{LidarImuTask} & 0 & 5 & \qty{40}{\milli\second} & \qty{4}{\kibi\byte} & I\textsuperscript{2}C-Abfrage (\texttt{GPIO13/14}): 8$\times$ VL53L0X über \texttt{TCA9548APWR} (\texttt{0x70}) + \texttt{ICM-42670-P} (\texttt{0x68}) \\
 \texttt{ParkingFsmTask} & 0 & 4 & \qty{20}{\milli\second} & \qty{4}{\kibi\byte} & Parklückensuche, Einpark-Zustandsautomat, Sollwertvorgabe \\
 \texttt{TelemetryTask} & 0 & 2 & \qty{100}{\milli\second} & \qty{3}{\kibi\byte} & Serielle USB-C-Diagnose (CSV-Log) für Labor-Tuning \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Der gemeinsame Zugriff auf den physikalischen I\textsuperscript{2}C-Bus (\texttt{I2C\_NUM\_0}) wird über einen FreeRTOS-Mutex (\texttt{xSemaphoreTake}) geschützt. Die Übergabe der gefilterten Sensordaten an \texttt{ControlTask} und \texttt{ParkingFsmTask} erfolgt über ein geschütztes \texttt{VehicleState\_t}-Struct (atomare Kopie bzw. Spinlock), sodass die \qty{100}{\hertz}-Regelschleife niemals auf einen langsamen I\textsuperscript{2}C-Transfer warten muss. Durch \texttt{vTaskDelayUntil()} statt \texttt{vTaskDelay()} wird sichergestellt, dass die Abtastzeit $T_s = \qty{10}{\milli\second}$ frei von kumulativem Jitter bleibt.
+Der gemeinsame Zugriff auf den physikalischen I\textsuperscript{2}C-Bus (\texttt{I2C\_NUM\_0}, \texttt{GPIO13}/\texttt{GPIO14}) wird über einen FreeRTOS-Mutex (\texttt{xSemaphoreTake}) geschützt. Die Übergabe der gefilterten Sensordaten an \texttt{ControlTask} und \texttt{ParkingFsmTask} erfolgt über ein geschütztes \texttt{VehicleState\_t}-Struct (atomare Kopie bzw. Spinlock), sodass die \qty{100}{\hertz}-Regelschleife niemals auf einen langsamen I\textsuperscript{2}C-Transfer warten muss. Durch \texttt{vTaskDelayUntil()} statt \texttt{vTaskDelay()} wird sichergestellt, dass die Abtastzeit $T_s = \qty{10}{\milli\second}$ frei von kumulativem Jitter bleibt.
+
+\subsection{Implementierungsstand: ESP-IDF-Prototyp vs. Zielplattform Rev.~2.5d}
+\label{sec:fw_status}
+Die Softwareentwicklung erfolgte bislang zweigleisig auf einem klassischen ESP32-Prüfstand (\texttt{origin/Main\_code} bzw. \texttt{origin/code}): Einerseits wurde die parallele ToF-Distanzmessung (\texttt{main/main.cpp}, \texttt{components/vl53l0x/VL53L0X.cpp}) \cite{PololuVL53L0X} sowie eine Python-Visualisierung (\texttt{parksensor/parksensor\_anzeige.py}) realisiert, andererseits existiert mit \texttt{esp-drive-test/} auf Basis des \texttt{RtEnvHL}-Frameworks (\texttt{EspMotor}, \texttt{Encoder2}, \texttt{MPU\_Esp}, \texttt{ImuAlgo}, \texttt{LedStripHL}, \texttt{SvProtocol3}) ein funktionsfähiger Antriebs- und Gyro-Regelprototyp. Tabelle~\ref{tab:fw_status} grenzt den bereits verifizierten Prototyp-Stand klar von der noch ausstehenden Portierung auf das \emph{Tumbler\_Mainboard Rev.~2.5d} ab.
+
+\begin{table}[htbp]
+\centering
+\caption{Abgrenzung zwischen implementiertem ESP-IDF-Prototyp und Zielplattform Rev.~2.5d.}
+\label{tab:fw_status}
+\begin{tabular}{@{}p{3.4cm}p{5.1cm}p{5.3cm}@{}}
+\toprule
+\textbf{Subsystem} & \textbf{Prototyp (\texttt{origin/code}, ESP32)} & \textbf{Zielplattform (\texttt{Rev.~2.5d}, ESP32-S3)} \\
+\midrule
+LiDAR-Sensorik & 4$\times$ VL53L0X, Continuous-Mode (\qty{20}{\milli\second}), XSHUT (\texttt{GPIO27,26,25,33}), \texttt{0x30}--\texttt{0x33} & 8$\times$ VL53L0X über \texttt{TCA9548APWR} (\texttt{0x70}, \texttt{MUX\_RSTn}=\texttt{GPIO37}) \cite{TI_TCA9548A} \\
+I\textsuperscript{2}C-Bus & \texttt{I2C\_NUM\_0}, \texttt{GPIO21/22}, \qty{400}{\kilo\hertz} & \texttt{I2C\_NUM\_0}, \texttt{GPIO13/14}, \qty{400}{\kilo\hertz} \\
+IMU \& Fusion & \texttt{MPU6050} (\texttt{MPU\_Esp}, \texttt{ImuAlgo}) & \texttt{ICM-42670-P} (\texttt{0x68}, \texttt{INT1}=\texttt{GPIO12}) \cite{TDK_ICM42670P} \\
+Antrieb \& Encoder & \texttt{EspMotor}, \texttt{Encoder2}, \texttt{GyroControl.h} & \texttt{TB6612FNG} \cite{Toshiba_TB6612FNG} + 6$\times$ \texttt{CNY70} (ADC1) + \texttt{BAT\_ADC} (\texttt{GPIO3}) \\
+Status \& Diagnose & \texttt{SvProtocol3} (\qty{100}{\hertz}), \texttt{parksensor\_anzeige.py} & \texttt{WS2812B-2020-V6} + USB-C-Telemetrie (\texttt{GPIO19/20}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Nicht-blockierende VL53L0X-Abfrage und Antriebsprototyp}
+\label{sec:vl53_proto}
+Im VL53L0X-Prototyp (\texttt{main/main.cpp}) werden alle vier Sensoren zunächst über ihre \texttt{XSHUT}-Leitungen in den Reset versetzt, nacheinander geweckt, auf eindeutige I\textsuperscript{2}C-Adressen (\texttt{0x30}--\texttt{0x33}) umkonfiguriert und mit einem reduzierten Timing-Budget von \texttt{TIMING\_BUDGET\_US = 20000} (\qty{20}{\milli\second} statt \qty{33}{\milli\second} Standard) im \emph{Continuous Ranging Mode} (\texttt{startContinuous()}) gestartet. Um Blockierzeiten auf dem \qty{400}{\kilo\hertz}-Bus zu vermeiden, prüft \texttt{pollSensors()} reihum das Interrupt-Statusregister (\texttt{dataReady()}) und liest ausschließlich fertige Messwerte aus (Listing~\ref{lst:vl53_poll}). Bei \texttt{vTaskDelay(1)} (\texttt{CONFIG\_FREERTOS\_HZ = 1000}) erreicht der Prüfstand eine aggregierte Datenrate von rund \qty{55}{Werten\per\second} über alle vier Sensoren. Zur grafischen Kontrolle der vier Sektoren (\emph{Vorne, Rechts, Hinten, Links}) dient ergänzend das \texttt{tkinter}-Werkzeug \texttt{parksensor/parksensor\_anzeige.py} mit fünf farbcodierten Abstandssegmenten.
+
+\begin{lstlisting}[language=C++,caption={Nicht-blockierendes Polling von vier VL53L0X-Sensoren im Continuous-Modus (\texttt{main/main.cpp}).},label={lst:vl53_poll}]
+static bool dataReady(VL53L0X &s) {
+    return (s.readReg(VL53L0X::RESULT_INTERRUPT_STATUS) & 0x07) != 0;
+}
+
+static void pollSensors() {
+    for (int i = 0; i < NUM_SENSORS; i++) {
+        if (sensorOk[i] && dataReady(sensors[i])) {
+            lastDistance[i] = sensors[i].readRangeContinuousMillimeters();
+            newValues[i]++;
+        }
+    }
+}
+\end{lstlisting}
+
+Parallel dazu wurde in \texttt{esp-drive-test/} ein erster geschlossener Fahralgorithmus auf Basis der \texttt{RtEnvHL}-Bibliothek erprobt. Die Klasse \texttt{AngleController} in \texttt{GyroControl.h} implementiert einen PD-Kursregler (\texttt{KP = 1.0E-2}, \texttt{KD = 3.0E-4}) mit vorgeschaltetem Steigungsbegrenzer (\texttt{RateLim} bei \texttt{F\_SAMP = 1E3}), während \texttt{GyroFahrten\_main.cpp} neben der Regel- und Kommandoschleife (\texttt{RglTask}, \texttt{CommandLoop}) einen \qty{100}{\hertz}-Telemetrie-Task (\texttt{Monitor} über \texttt{SvProtocol3}) sowie automatisierte Fahrsequenzen (z.\,B. \texttt{rundquadrat 10 3}) bereitstellt. Bei der Portierung auf \emph{Rev.~2.5d} wird dieses Konzept um den \texttt{TCA9548APWR}-Multiplexer, den \texttt{ICM-42670-P}-Treiber sowie die kaskadierte Einpark-FSM erweitert.
 
 % ==============================================================================
 \section{Rad-Odometrie und Gierwinkel-Sensorfusion}
@@ -42,7 +84,7 @@ In jedem Zyklus des \texttt{ControlTask} ($T_s = \qty{10}{\milli\second}$) liest
   \Delta s_R = \Delta N_R \cdot \frac{\pi \cdot d_R}{N_{\mathrm{rev}}}
   \label{eq:radwege}
 \end{equation}
-Daraus folgen die mittlere Wegänderung $\Delta s = (\Delta s_R + \Delta s_L)/2$ und die reine Encoder-Winkeländerung $\Delta \theta_{\mathrm{Enc}} = (\Delta s_R - \Delta s_L)/b$ mit der Spurweite $b = \qty{157,0}{\milli\meter}$. Um Radschlupf bei engen Drehungen auszugleichen, wird $\Delta \theta_{\mathrm{Enc}}$ mit der gemessenen Drehrate $\omega_{z,\mathrm{Gyro}}$ der \emph{LSM6DSV}-IMU über ein Komplementärfilter (Gewichtung $\gamma = 0{,}85$) fusioniert:
+Daraus folgen die mittlere Wegänderung $\Delta s = (\Delta s_R + \Delta s_L)/2$ und die reine Encoder-Winkeländerung $\Delta \theta_{\mathrm{Enc}} = (\Delta s_R - \Delta s_L)/b$ mit der Spurweite $b = \qty{157,0}{\milli\meter}$. Um Radschlupf bei engen Drehungen auszugleichen, wird $\Delta \theta_{\mathrm{Enc}}$ mit der gemessenen Drehrate $\omega_{z,\mathrm{Gyro}}$ der \emph{ICM-42670-P}-IMU \cite{TDK_ICM42670P} über ein Komplementärfilter (Gewichtung $\gamma = 0{,}85$) fusioniert:
 \begin{equation}
   \Delta \theta[k] = \gamma \cdot (\omega_{z,\mathrm{Gyro}}[k] - b_{\omega_z}) \cdot T_s + (1 - \gamma) \cdot \Delta \theta_{\mathrm{Enc}}[k]
   \label{eq:komplementaer}
@@ -216,7 +258,7 @@ Für einen typischen Querversatz $\Delta y_{\mathrm{Park}} = \qty{218}{\milli\me
 Der zugehörige benötigte Längsweg während der S-Kurve beträgt $\Delta x_{\mathrm{Park}} = 2 \cdot R_{\mathrm{Park}} \cdot \sin\theta_{\mathrm{turn}} \approx \qty{463}{\milli\meter}$. Bei kleineren Parklücken ($L_{\mathrm{L\ddot{u}cke}} \approx \qty{410}{\milli\meter}$) verringert die FSM den Radius automatisch auf $R_{\mathrm{Park}} = \qty{220}{\milli\meter}$, sodass das Fahrzeug dank Differenzialantrieb auch in enge Lücken sauber einschwenken kann.
 
 \subsection{Odometrie-Fehlerabschätzung}
-Bei einer systematischen Abweichung des effektiven Raddurchmessers um $\pm 1\,\%$ ($\pm \qty{0,66}{\milli\meter}$ durch Reifenprofil oder Anpressdruck) entsteht auf einer Parklücken-Vermessungsstrecke von \qty{500}{\milli\meter} lediglich ein Längenfehler von $\pm \qty{5,0}{\milli\meter}$, was gegenüber der Sicherheitsreserve von \qty{140}{\milli\meter} unkritisch ist. Deutlich sensibler reagiert die reine Rad-Odometrie auf Radschlupf bei Kurvenfahrten: Ein einseitiger Schlupf von \qty{5}{\milli\meter} erzeugt bei der Spurweite $b = \qty{157}{\milli\meter}$ bereits einen Winkelfehler von $\Delta\theta = 5 / 157 \approx \qty{1,82}{\degree}$. Genau deshalb kompensiert das Komplementärfilter (Gleichung~\eqref{eq:komplementaer}) kurzfristigen Schlupf über die \emph{LSM6DSV}-Drehrate.
+Bei einer systematischen Abweichung des effektiven Raddurchmessers um $\pm 1\,\%$ ($\pm \qty{0,66}{\milli\meter}$ durch Reifenprofil oder Anpressdruck) entsteht auf einer Parklücken-Vermessungsstrecke von \qty{500}{\milli\meter} lediglich ein Längenfehler von $\pm \qty{5,0}{\milli\meter}$, was gegenüber der Sicherheitsreserve von \qty{140}{\milli\meter} unkritisch ist. Deutlich sensibler reagiert die reine Rad-Odometrie auf Radschlupf bei Kurvenfahrten: Ein einseitiger Schlupf von \qty{5}{\milli\meter} erzeugt bei der Spurweite $b = \qty{157}{\milli\meter}$ bereits einen Winkelfehler von $\Delta\theta = 5 / 157 \approx \qty{1,82}{\degree}$. Genau deshalb kompensiert das Komplementärfilter (Gleichung~\eqref{eq:komplementaer}) kurzfristigen Schlupf über die \emph{ICM-42670-P}-Drehrate.
 
 \subsection{Sicherheitskonzept (Safety \& Watchdog)}
 Der mit höchster Priorität (Prio~7) laufende \texttt{SafetyTask} überwacht permanent alle acht LiDAR-Kanäle sowie die Task-Heartbeats. Unterschreitet ein in aktueller Fahrtrichtung liegender Sensor die Not-Aus-Schwelle von \qty{60}{\milli\meter}, oder meldet der I\textsuperscript{2}C-Treiber länger als \qty{250}{\milli\second} keine gültigen Messdaten, erzwingt \texttt{SafetyTask} sofort den Zustand \texttt{EMERGENCY\_STOP} mit aktivem Kurzschlussbremsen (\emph{Short Brake}) der beiden H-Brücken.

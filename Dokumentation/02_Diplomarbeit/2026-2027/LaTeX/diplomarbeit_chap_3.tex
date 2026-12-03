@@ -2,21 +2,21 @@
 \chapter{Hardwareentwicklung, Schaltungstechnik und CAD-Konstruktion}
 \label{chap:hardware}
 
-Dieses Kapitel dokumentiert die vollständige elektronische und mechanische Neuentwicklung des \emph{Tumbler~v3.0}. Im ersten Teil werden der Schaltungsentwurf, die exakte Bauteildimensionierung sowie die Layout- und Regelprüfungen (ERC/DRC) der sechskanaligen Liniensensor-Platine und der überarbeiteten Hauptplatine behandelt. Der zweite Teil beschreibt die iterative 3D-CAD-Entwicklung des Unibody-Chassis bis zur druckfertigen Revision~v10.0, inklusive der fertigungsgerechten Auslegung (\gls{dfam}) für den \emph{Bambu Lab P1S}, der mechanischen Stoßfestigkeitsrechnung und der vollständigen Stückliste.
+Dieses Kapitel dokumentiert die vollständige elektronische und mechanische Neuentwicklung des \emph{Tumbler~v3.0}. Im ersten Teil werden der Schaltungsentwurf, die exakte Bauteildimensionierung sowie die Layout- und Regelprüfungen (ERC/DRC) der sechskanaligen Liniensensor-Platine (\emph{Liniensensor\_Redesign} R2 / Layout~R3.1) und der Hauptplatine (\emph{Tumbler\_Mainboard} Rev.~2.5d) behandelt. Der zweite Teil beschreibt die iterative 3D-CAD-Entwicklung des Unibody-Chassis inklusive der fertigungsgerechten Auslegung (\gls{dfam}) für den \emph{Bambu Lab P1S}, der mechanischen Stoßfestigkeitsrechnung und der vollständigen Stückliste.
 
 % ==============================================================================
-\section{Neuentwicklung der Liniensensor-Platine (Layout R2)}
+\section{Neuentwicklung der Liniensensor-Platine (Schaltung R2 / Layout R3.1)}
 \label{sec:liniensensor_pcb}
 % ==============================================================================
-Die ursprünglich vorhandene Liniensensor-Schaltung aus der Vorjahresarbeit \cite{Kloeckl2026} wies mehrere gravierende Mängel auf: Die sechs optischen Reflexkoppler (\emph{CNY70}) waren über vier getrennte Steckverbinder (\texttt{J1}--\texttt{J4}) verdrahtet, es fehlten verbindliche Widerstandswerte für die Strombegrenzung und den Ausgangsteiler, und es existierte kein geprüftes Zweilagen-Layout mit durchgehender Massefläche. Im Rahmen dieser Diplomarbeit entstand daher das vollständig überarbeitete Paket \texttt{Liniensensor\_Redesign} (Schaltung~R1 / Layout~R2 in KiCad~9.0.9).
+Die ursprünglich vorhandene Liniensensor-Schaltung aus der Vorjahresarbeit \cite{Kloeckl2026} wies mehrere gravierende Mängel auf: Die sechs optischen Reflexkoppler (\emph{CNY70}) waren über vier getrennte Steckverbinder (\texttt{J1}--\texttt{J4}) verdrahtet, es fehlten verbindliche Widerstandswerte für die Strombegrenzung und den Ausgangsteiler, und es existierte kein geprüftes Zweilagen-Layout mit durchgehender Massefläche. Im Rahmen dieser Diplomarbeit entstand daher das vollständig überarbeitete Paket \texttt{Liniensensor\_Redesign} (Schaltung~R2 / Layout~R3.1 vom 26.11.2026 in KiCad~10.0.8).
 
 \subsection{Schaltungstopologie und Dimensionierung der IR-LED-Stromsenken}
-Die sechs IR-Sendedioden der Reflexkoppler \texttt{U1}--\texttt{U6} (\emph{Vishay CNY70} \cite{Vishay_CNY70}) werden in zwei symmetrischen Dreier-Reihenschaltungen (\texttt{U1}--\texttt{U3} sowie \texttt{U4}--\texttt{U6}) direkt aus der geschalteten 2S-Akkuschiene \texttt{VBAT\_SW} (\qtyrange{6,4}{8,4}{\volt}) gespeist. Dadurch wird die \qty{3,3}{\volt}-Logikversorgung vollständig entlastet. Um den Diodenstrom trotz sinkender Akkuspannung weitgehend stabil bei rund \qty{20}{\milli\ampere} zu halten, steuert je ein NPN-Transistor \texttt{Q1}/\texttt{Q2} (\emph{Nexperia BC817-40,215}, SOT-23 \cite{Nexperia_BC817}) mit Emitterwiderstand $R_E = R_1 = R_9 = \qty{47}{\ohm}$ (\qty{1}{\percent}, 0805) als einfache Konstantstromsenke den Strangstrom.
+Die sechs IR-Sendedioden der Reflexkoppler \texttt{U1}--\texttt{U6} (\emph{Vishay CNY70} \cite{Vishay_CNY70}) werden in zwei symmetrischen Dreier-Reihenschaltungen (\texttt{U1}--\texttt{U3} sowie \texttt{U4}--\texttt{U6}) direkt aus der geschalteten Akkuschiene \texttt{VBAT\_SW} (\qtyrange{6,0}{12,6}{\volt}, Spitzen bis \qty{13,5}{\volt} im 2S-/3S-Betrieb) gespeist. Dadurch wird die \qty{3,31}{\volt}-Logikversorgung vollständig entlastet. Um den Diodenstrom unabhängig von der gewählten Zellenzahl (2S oder 3S) und der sinkenden Akkuspannung konstant bei rund \qty{20}{\milli\ampere} zu halten, steuert je ein NPN-Transistor \texttt{Q1}/\texttt{Q2} (\emph{BCX56-16}, SOT-89) mit Emitterwiderstand $R_E = R_1 = R_9 = \qty{47}{\ohm}$ (\qty{1}{\percent}, 0805) als Konstantstromsenke den Strangstrom. In Layout-Revision~R3.1 wurde dabei gezielt die SOT-89-Pinbelegung über das lokale Symbol \texttt{Tumbler\_Sensor:BCX56\_ECB} (\texttt{1=E, 2=C, 3=B}) korrigiert.
 
-Die Basisspannung wird über einen symmetrischen Spannungsteiler aus zwei \qty{1}{\kilo\ohm}-Widerständen (\texttt{R2}/\texttt{R3} bzw. \texttt{R7}/\texttt{R8}) aus den geregelten \qty{3,3}{\volt} gewonnen. Nach dem Satz von Thévenin ergeben sich die Leerlaufspannung $V_{\mathrm{th}}$ und der Innenwiderstand $R_{\mathrm{th}}$ der Basisquelle zu \cite{TietzeSchenk}:
+Die Basisspannung wird über einen symmetrischen Spannungsteiler aus zwei \qty{470}{\ohm}-Widerständen (\texttt{R2}/\texttt{R3} bzw. \texttt{R7}/\texttt{R8}) aus der geregelten \qty{3,3}{\volt}-Logikschiene gewonnen. Nach dem Satz von Thévenin ergeben sich die Leerlaufspannung $V_{\mathrm{th}}$ und der Innenwiderstand $R_{\mathrm{th}}$ der Basisquelle zu \cite{TietzeSchenk}:
 \begin{equation}
   V_{\mathrm{th}} = \frac{\qty{3,3}{\volt}}{2} = \qty{1,65}{\volt}, \qquad
-  R_{\mathrm{th}} = \qty{1}{\kilo\ohm} \parallel \qty{1}{\kilo\ohm} = \qty{500}{\ohm}
+  R_{\mathrm{th}} = \qty{470}{\ohm} \parallel \qty{470}{\ohm} = \qty{235}{\ohm}
   \label{eq:ls_thevenin}
 \end{equation}
 Unter Berücksichtigung der Stromverstärkung $\beta$ und der Basis-Emitter-Flussspannung $V_{BE}$ folgt für den Kollektorstrom $I_C$ (identisch mit dem IR-LED-Strom $I_F$ jeder der drei in Serie liegenden Dioden):
@@ -24,20 +24,21 @@ Unter Berücksichtigung der Stromverstärkung $\beta$ und der Basis-Emitter-Flus
   I_C = \frac{V_{\mathrm{th}} - V_{BE}}{R_E \cdot \left(1 + \frac{1}{\beta}\right) + \frac{R_{\mathrm{th}}}{\beta}}
   \label{eq:ls_stromsenke}
 \end{equation}
-Für typische Werte eines \emph{BC817-40} ($\beta = 200$, $V_{BE} = \qty{0,65}{\volt}$) ergibt sich:
+Für typische Werte des \emph{BCX56-16} ($\beta \approx 160$, $V_{BE} = \qty{0,65}{\volt}$) ergibt sich:
 \begin{equation}
-  I_C = \frac{\qty{1,65}{\volt} - \qty{0,65}{\volt}}{\qty{47}{\ohm} \cdot 1{,}005 + \frac{\qty{500}{\ohm}}{200}} = \frac{\qty{1,00}{\volt}}{\qty{49,735}{\ohm}} = \qty{20,11}{\milli\ampere}
+  I_C = \frac{\qty{1,65}{\volt} - \qty{0,65}{\volt}}{\qty{47}{\ohm} \cdot 1{,}006 + \frac{\qty{235}{\ohm}}{160}} = \frac{\qty{1,00}{\volt}}{\qty{48,76}{\ohm}} \approx \qty{20,5}{\milli\ampere}
   \label{eq:ls_ic_nom}
 \end{equation}
-Bei $V_{BE} = \qty{0,70}{\volt}$ sinkt der Strom geringfügig auf \qty{19,10}{\milli\ampere}. Beide Stränge zusammen entnehmen somit rund \qty{40}{\milli\ampere} aus \texttt{VBAT\_SW} -- weit unter dem absoluten Grenzstrom der CNY70-LED (\qty{50}{\milli\ampere}).
+Bei $V_{BE} = \qty{0,70}{\volt}$ stellt sich ein Strangstrom von rund \qty{19,5}{\milli\ampere} ein. Beide Stränge zusammen entnehmen somit rund \qty{40}{\milli\ampere} aus \texttt{VBAT\_SW} -- weit unter dem absoluten Grenzstrom der CNY70-LED (\qty{50}{\milli\ampere}).
 
-\subsubsection{Verlustleistungs- und Grenzfallanalyse (6,4 V bis 8,4 V)}
-Bei voll geladenem 2S-Akku ($U_{\mathrm{Bat}} = \qty{8,4}{\volt}$) und einer typischen IR-LED-Flussspannung von $V_F \approx \qty{1,25}{\volt}$ pro Diode ($3 \times \qty{1,25}{\volt} = \qty{3,75}{\volt}$) verbleibt über Emitterwiderstand und Transistor eine Spannung von $\qty{8,4}{\volt} - \qty{3,75}{\volt} = \qty{4,65}{\volt}$. Die entstehenden Verlustleistungen liegen weit innerhalb der zulässigen Bauteilgrenzen \cite{Vishay_CRCW,Nexperia_BC817}:
+\subsubsection{Verlustleistungs- und Grenzfallanalyse (2S und 3S)}
+Bei voll geladenem 3S-Akku ($U_{\mathrm{Bat}} = \qty{12,6}{\volt}$) bzw. 2S-Akku ($\qty{8,4}{\volt}$) und einer typischen IR-LED-Flussspannung von $V_F \approx \qty{1,25}{\volt}$ pro Diode ($3 \times \qty{1,25}{\volt} = \qty{3,75}{\volt}$) verbleibt über Emitterwiderstand und Transistor eine Spannung von $\qty{8,85}{\volt}$ (3S) bzw. $\qty{4,65}{\volt}$ (2S). Durch die Wahl des leistungsstärkeren SOT-89-Gehäuses (\emph{BCX56-16}, $P_{\mathrm{tot,max}} \ge \qty{500}{\milli\watt}$ auf Leiterplatte) bleiben die Verlustleistungen auch im 3S-Betrieb sicher innerhalb der Bauteilgrenzen \cite{Vishay_CRCW}:
 \begin{align}
-  P_{R1,R9} &= I_E^2 \cdot R_E \approx (\qty{20,2}{\milli\ampere})^2 \cdot \qty{47}{\ohm} = \qty{19,2}{\milli\watt} \quad (\text{Nennwert: } \qty{125}{\milli\watt}) \label{eq:ls_p_re} \\
-  P_{Q1,Q2} &= U_{CE} \cdot I_C \approx (\qty{4,65}{\volt} - \qty{0,95}{\volt}) \cdot \qty{20,11}{\milli\ampere} = \qty{74,4}{\milli\watt} \quad (\text{Nennwert: } \qty{250}{\milli\watt}\text{ bei }\qty{25}{\celsius}) \label{eq:ls_p_q}
+  P_{R1,R9} &= I_E^2 \cdot R_E \approx (\qty{20,5}{\milli\ampere})^2 \cdot \qty{47}{\ohm} = \qty{19,8}{\milli\watt} \quad (\text{Nennwert: } \qty{125}{\milli\watt}) \label{eq:ls_p_re} \\
+  P_{Q1,Q2,\mathrm{2S}} &= U_{CE} \cdot I_C \approx (\qty{4,65}{\volt} - \qty{0,96}{\volt}) \cdot \qty{20,5}{\milli\ampere} = \qty{75,6}{\milli\watt} \label{eq:ls_p_q} \\
+  P_{Q1,Q2,\mathrm{3S}} &= U_{CE} \cdot I_C \approx (\qty{8,85}{\volt} - \qty{0,96}{\volt}) \cdot \qty{20,5}{\milli\ampere} = \qty{161,7}{\milli\watt} \label{eq:ls_p_q3s}
 \end{align}
-Selbst in einer konservativen Worst-Case-Parameterstudie (\qty{3,3}{\volt} $\pm 5\,\%$, Widerstände $\pm 1\,\%$, $\beta \in [100, 600]$, $V_{BE} \in [\qty{0,5}{\volt}, \qty{0,9}{\volt}]$, $V_F \in [\qty{0,9}{\volt}, \qty{1,6}{\volt}]$) bleibt der Strangstrom im Bereich \qtyrange{12,3}{26,3}{\milli\ampere} und die maximale Transistorverlustleistung bei \qty{117,8}{\milli\watt} (bei \qty{60}{\celsius} Umgebungstemperatur stehen mit $R_{\mathrm{thJA}} = \qty{500}{\kelvin\per\watt}$ noch \qty{180}{\milli\watt} zur Verfügung). Bei entladenem Akku (\qty{6,4}{\volt}) und konservativen $3 \times \qty{1,6}{\volt} = \qty{4,8}{\volt}$ verbleiben noch rund \qty{0,6}{\volt} Kollektor-Emitter-Spannung, sodass die Stromsenken über das gesamte 2S-Spannungsfenster arbeiten.
+Bei entladenem 2S-Akku (\qty{6,0}{\volt}) und konservativen $3 \times \qty{1,4}{\volt} = \qty{4,2}{\volt}$ verbleiben noch rund \qty{0,8}{\volt} Kollektor-Emitter-Spannung, sodass die Stromsenken sowohl das gesamte 2S- als auch das 3S-Spannungsfenster abdecken.
 
 \subsection{Ausgangs-Spannungsteiler, ADC-Anpassung und RC-Tiefpassfilter}
 Ein kritisches Detail bei der direkten Anbindung an den \emph{ESP32-S3} ist der kalibrierte Messbereich des integrierten 12-Bit-ADCs (\texttt{ADC1}): Selbst bei maximaler interner Dämpfung (\qty{11}{\decibel} bzw. \qty{12}{\decibel}) spezifiziert Espressif den linear kalibrierten Bereich nur bis ca. \qty{2,9}{\volt} \cite{EspressifESP32S3}. Würde man den Phototransistor-Kollektor lediglich mit einem Pull-up nach \qty{3,3}{\volt} verbinden, läge der Dunkelwert über einer schwarzen Linie bei \qty{3,3}{\volt} und damit in der ADC-Sättigung.
@@ -59,30 +60,35 @@ Vor Erreichen der Transistorsättigung folgt die Kanalspannung näherungsweise $
 \end{figure}
 
 \subsection{PCB-Layout, Höhenkette und KiCad-Regelprüfung (ERC/DRC)}
-Die Leiterplatte wurde zweilagig in FR4 (\qtyproduct{76 x 32 x 1,6}{\milli\meter}, \qty{35}{\micro\meter} Kupferauflage, vier \qty{3,2}{\milli\meter}-NPTH-Bohrungen im Raster \qtyproduct{68 x 24}{\milli\meter}) geroutet. Sämtliche SMD-Komponenten (0805/1206-Widerstände und -Kondensatoren, SOT-23-Transistoren, seitlicher 10-poliger JST-GH-Steckverbinder \texttt{J2} \cite{JST_GH}) sitzen auf der Oberseite (\texttt{F.Cu}), während die sechs \emph{CNY70}-Sensoren im \qty{10}{\milli\meter}-Raster auf der Unterseite (\texttt{B.Cu}) mit Blickrichtung Fahrbahn bestückt werden. Die Unterseite trägt eine großflächige, geschlossene Massefläche (\texttt{GND}) mit kupferfreien Sperrzonen um die vier M3-Schraubköpfe.
+Die Leiterplatte wurde zweilagig in FR4 (\qtyproduct{76 x 32 x 1,6}{\milli\meter}, \qty{35}{\micro\meter} Kupferauflage, vier \qty{3,2}{\milli\meter}-NPTH-Bohrungen im Raster \qtyproduct{68 x 24}{\milli\meter}) geroutet. Sämtliche SMD-Komponenten (0805-Widerstände und -Kondensatoren, SOT-89-Transistoren, seitlicher 10-poliger JST-GH-Steckverbinder \texttt{SM10B-GHS-TB} \cite{JST_GH}) sitzen auf der Oberseite (\texttt{F.Cu}), während die sechs \emph{CNY70}-Sensoren im \qty{10}{\milli\meter}-Raster auf der Unterseite (\texttt{B.Cu}) mit Blickrichtung Fahrbahn bestückt werden. Die Unterseite trägt eine großflächige, geschlossene Massefläche (\texttt{GND}) mit kupferfreien Sperrzonen um die vier M3-Schraubköpfe. Abbildung~\ref{fig:pcb_ls_views} zeigt die 3D-Ansichten der Revision~R3.1 und Abbildung~\ref{fig:pcb_ls_schaltplan} den vollständigen Schaltplan~R2.
 
 \begin{figure}[htbp]
   \centering
   \begin{subfigure}[b]{0.48\textwidth}
     \centering
-    \includegraphics[width=\textwidth]{figures/pcb_ls_oben.png}
-    \caption{Oberseite (\texttt{F.Cu}): SMD-Filter, Stromsenken \& JST-GH.}
+    \includegraphics[width=\textwidth]{figures/pcb_ls_r3_oben.png}
+    \caption{Oberseite (\texttt{F.Cu}): SMD-Filter, \texttt{BCX56-16} \& JST-GH.}
     \label{fig:pcb_ls_oben}
   \end{subfigure}
   \hfill
   \begin{subfigure}[b]{0.48\textwidth}
     \centering
-    \includegraphics[width=\textwidth]{figures/pcb_ls_unten.png}
+    \includegraphics[width=\textwidth]{figures/pcb_ls_r3_unten.png}
     \caption{Unterseite (\texttt{B.Cu}): 6$\times$ CNY70 im \qty{10}{\milli\meter}-Raster.}
     \label{fig:pcb_ls_unten}
   \end{subfigure}
-  \caption{3D-CAD-Ansichten der neu gerouteten Liniensensor-Platine R2 (\qtyproduct{76 x 32}{\milli\meter}) aus KiCad.}
+  \caption{3D-Ansichten der Liniensensor-Platine \texttt{Liniensensor\_Redesign} R3.1 (\qtyproduct{76 x 32}{\milli\meter}) aus KiCad.}
   \label{fig:pcb_ls_views}
 \end{figure}
 
-Ein praxisnahes Detail ergab sich beim Electrical Rules Check (\gls{erc}): Das offizielle KiCad-Standardsymbol des \emph{CNY70} deklariert den Phototransistor-Emitter (Pin~4) als \texttt{open\_emitter}, was bei direkter Masseanbindung sechs künstliche Pin-Typ-Konflikte mit dem \texttt{PWR\_FLAG} erzeugt. Statt die ERC-Regel blind abzuschalten, wurde eine projektlokale Symbolkopie (\texttt{Tumbler\_Sensor.kicad\_sym}) angelegt, die Pin~4 elektrisch korrekt als passiven Transistoranschluss führt. Die abschließende Prüfung in KiCad~9.0.9 (37 elektrische Bauteile, 19 Netze, \qty{0,25}{\milli\meter} Leiterbahnbreite, \qty{0,20}{\milli\meter} Mindestabstand, \qty{0,60}/\qty{0,30}{\milli\meter} Vias) schloss mit **0 ERC-Fehlern, 0 ERC-Warnungen und 0 DRC-Verletzungen** ab.
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/pcb_ls_r3_schaltplan.pdf}
+  \caption{Gesamtschaltplan der Liniensensor-Platine \texttt{Liniensensor\_Redesign} (Schaltung~R2 / Layout~R3.1).}
+  \label{fig:pcb_ls_schaltplan}
+\end{figure}
 
-Für die mechanische Integration gilt eine definierte Höhenkette: Bei einem optischen Arbeitsabstand von \qty{2,0}{\milli\meter} über der Fahrbahn, \qty{6,0}{\milli\meter} Bauhöhe des CNY70-Gehäuses und \qty{0,5}{\milli\meter} Löt-Sitzabstand liegt die PCB-Unterseite auf \qty{8,5}{\milli\meter} und die Oberseite auf \qty{10,1}{\milli\meter} über Boden. Abbildung~\ref{fig:pcb_ls_halter} zeigt den für erste Vorversuche erstellten Prüfhalter; im finalen Unibody-Chassis~v10.0 wird die Platine direkt von unten gegen den \qty{8,0}{\milli\meter} starken Frontflansch verschraubt.
+Die abschließende Regelprüfung in KiCad~10.0.8 (\texttt{Pruefung.txt}) bestätigte \textbf{0~ERC-Fehler} (bei 2 dokumentierten Warnungen \texttt{same\_local\_global\_label}), \textbf{0~DRC-Verletzungen} und \textbf{0~unverbundene Netze}. Für die mechanische Integration gilt die definierte Höhenkette: Bei einem optischen Arbeitsabstand von \qty{2,0}{\milli\meter} über der Fahrbahn, \qty{6,0}{\milli\meter} Bauhöhe des CNY70-Gehäuses und \qty{0,5}{\milli\meter} Löt-Sitzabstand liegt die PCB-Unterseite auf \qty{8,5}{\milli\meter} und die Oberseite auf \qty{10,1}{\milli\meter} über Boden. Abbildung~\ref{fig:pcb_ls_halter} zeigt den für erste Vorversuche erstellten Prüfhalter; im finalen Unibody-Chassis wird die Platine direkt von unten verschraubt.
 
 \begin{figure}[htbp]
   \centering
@@ -92,19 +98,42 @@ Für die mechanische Integration gilt eine definierte Höhenkette: Bei einem opt
 \end{figure}
 
 % ==============================================================================
-\section{Hauptplatine (Tumbler2\_Redesign -- Stufe 1 Signalteil)}
+\section{Hauptplatine (Tumbler\_Mainboard Rev. 2.5d)}
 \label{sec:hauptplatine}
 % ==============================================================================
-Parallel zur Liniensensor-Platine wurde der Schaltplan der Hauptplatine (\texttt{Tumbler2\_Redesign}, \qtyproduct{76,962 x 80,518 x 1,60}{\milli\meter}, M3-Bohrraster \qtyproduct{65,0 x 64,0}{\milli\meter}) in KiCad~10 strukturell bereinigt und auf die neue Sensorik abgestimmt. Der Entwurf wurde bewusst in zwei klar abgegrenzte Ausbaustufen unterteilt: \emph{Stufe~1} (Signalteil, Busgruppen, MCU-Pinzuordnung und geprüfte Netzliste) sowie \emph{Stufe~2} (Leistungspfad, 2S-Ladeschaltung, Verpolschutz und finale Bauteilfestlegung).
+Die Hauptplatine \texttt{Tumbler\_Mainboard} wurde bis zur fertigungsreifen \textbf{Revision~2.5d} (03.12.2026, aufbauend auf Rev.~2.5c vom 28.11.2026) in KiCad~10.0.8 entwickelt. Der vierlagige FR4-Aufbau (\qty{1,6}{\milli\meter} Gesamtdicke, \qty{1}{oz} Kupfer auf Außen- und Innenlagen) misst \qtyproduct{76,962 x 80,518}{\milli\meter} (mit überstehenden Steckverbindern bis $X = \qty{82,958}{\milli\meter}$, $Z = \qtyrange{-2,235}{+11,595}{\milli\meter}$).
 
-\subsection{Wesentliche Änderungen im Signalteil (Stufe 1)}
-Gegenüber dem ursprünglichen Arbeitsstand wurden folgende Verbesserungen umgesetzt und durch 51 automatisierte Netzlistenprüfungen (alle 51 \texttt{PASS}) abgesichert:
+\subsection{Fertigungskonzept und 2S-/3S-Umschaltung}
+Um eine wirtschaftliche Bestückung über \emph{JLCPCB Standard PCBA} ohne beidseitige Reflow-Prozesskosten zu ermöglichen, wurden in Revision~2.5d sämtliche verbleibenden Signalbauteile (\texttt{R79}--\texttt{R86}, \texttt{C69}--\texttt{C72}) auf die Oberseite (\texttt{F.Cu}) verlagert. Auf der Unterseite (\texttt{B.Cu}) befinden sich ausschließlich der optionale 2S-/3S-Konfigurationsblock (\texttt{R87}--\texttt{R92}, \texttt{D14}) sowie \texttt{C30}. Damit umfasst die automatisierte Oberseiten-Bestückung im 3S-Standardzustand \textbf{180 SMD-Bauteile oben und 0 unten}; die THT-Steckverbinder (\texttt{J1}, \texttt{J3}, \texttt{J5}, \texttt{SW4}) sowie \texttt{R90}, \texttt{R91} und \texttt{C30} (bzw. für 2S zusätzlich \texttt{R87}--\texttt{R89}, \texttt{R92}, \texttt{D14}) werden anschließend von Hand gelötet. Die vollständigen Fertigungsdaten liegen unter \texttt{PCB/Tumbler\_Mainboard/Fertigung/} (\texttt{Gerber\_JLC\_Hauptplatine.zip}, \texttt{BOM\_JLC.csv}, \texttt{CPL\_JLC.csv} sowie \texttt{Selbst\_bestuecken.csv}).
+
+Die Anpassung zwischen 3S-Standardbetrieb und 2S-Betrieb erfolgt über 0-Ohm-Lötbrücken auf \texttt{B.Cu} (Tabelle~\ref{tab:2s_3s_jumper}). Im 3S-Standard bleiben \texttt{R87}, \texttt{R88}, \texttt{R89}, \texttt{R92} und \texttt{D14} unbestückt (\texttt{DNP}), während \texttt{R90} (\qty{76,8}{\kilo\ohm}) und \texttt{R91} (\qty{95,3}{\kilo\ohm}) immer bestückt sind.
+
+\begin{table}[htbp]
+\centering
+\caption{Konfiguration der 2S-/3S-Lötbrücken auf \texttt{B.Cu} (\emph{Tumbler\_Mainboard} Rev.~2.5d).}
+\label{tab:2s_3s_jumper}
+\begin{tabular}{@{}l l l p{6.2cm}@{}}
+\toprule
+\textbf{Bauteil} & \textbf{3S (Standard)} & \textbf{2S} & \textbf{Elektrische Wirkung} \\
+\midrule
+\texttt{R87} & DNP & \qty{0}{\ohm} & Verbindet \texttt{PACK\_SAFE} mit \texttt{CHG\_BAT} (2S-Ladepfad) \\
+\texttt{R88} & DNP & \qty{0}{\ohm} & Überbrückt \texttt{R91} (\qty{95,3}{\kilo\ohm}): \texttt{LTC4365} OV \qty{8,75}{\volt} statt \qty{13,52}{\volt} \\
+\texttt{R89} & DNP & \qty{0}{\ohm} & Überbrückt \texttt{R90} (\qty{76,8}{\kilo\ohm}): \texttt{TPS3700} Start/Off \qty{6,42}/\qty{6,00}{\volt} statt \qty{9,66}/\qty{9,03}{\volt} \\
+\texttt{R92} / \texttt{D14} & DNP & \qty{0}{\ohm} / \texttt{SMBJ8.5A} & Schaltet \texttt{D14} (\qty{8,5}{\volt}) parallel zu \texttt{D1} (\texttt{SMBJ13A}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Schutz-, Lade- und Spannungsversorgungsschaltung}
+Die Leistungselektronik trennt die Batterieschiene über mehrstufige Schutzbausteine von der Logik:
 \begin{itemize}
-  \item \textbf{Explizite Busgruppen:} Alle Hierarchie-Übergänge wurden sauber typisiert (\texttt{USB:\{DN DP\}}, \texttt{I2C:\{SDA SCL\}}, \texttt{Motor A:\{AIN1 AIN2 ENCA\_A ENCB\_A\}} und \texttt{Motor B:\{BIN1 BIN2 ENCA\_B ENCB\_B\}}).
-  \item \textbf{1:1-Anbindung des Liniensensors (\texttt{J2}):} Ein vertikaler 10-poliger JST-GH-Steckverbinder (\texttt{BM10B-GHS-TBT}) verbindet die sechs Kanäle \texttt{LS1}--\texttt{LS6} über je einen \qty{100}{\ohm}-Serien-Schutzwiderstand (\texttt{R3}, \texttt{R4}, \texttt{R29}--\texttt{R32}, 0603, \qty{0,1}{\watt}) direkt mit sechs Kanälen des \texttt{ADC1} am ESP32-S3 (Tabelle~\ref{tab:j2_pinout}). Die \qty{100}{\ohm}-Widerstände schützen die GPIO-Eingänge vor ESD und kapazitiven Umladespitzen, ohne die \qty{8,25}{\kilo\ohm}-Quellenimpedanz der Sensorplatine nennenswert zu verfälschen.
-  \item \textbf{Konfliktfreie Pin-Umschichtung:} Da \texttt{GPIO9} und \texttt{GPIO10} nun für \texttt{LS5} und \texttt{LS6} auf \texttt{ADC1} reserviert sind, wurden der Benutzertaster auf \texttt{GPIO15} und das optionale Echo-Signal auf \texttt{GPIO16} verlegt.
-  \item \textbf{USB-C- und LED-Korrektur:} Die USB-Datenleitungen erhielten \qty{22}{\ohm}-Serienwiderstände (\texttt{R33}, \texttt{R34}, 0603) unmittelbar am ESP32-S3 gemäß Espressif-Design-Guideline \cite{EspressifHWGuide}. Bei \texttt{R28} wurde ein fehlerhafter \qty{5}{\volt}-Pull-up gegen einen \qty{10}{\kilo\ohm}-Pulldown nach \texttt{GND} ersetzt.
+  \item \textbf{Batterie- und Überspannungsschutz:} Eine träge \qty{5}{\ampere}-Sicherung \texttt{F1} (\emph{Littelfuse 0452005.MRL}) schützt vor Kurzschlüssen. Der Überspannungs- und Verpolschutz \texttt{U8} (\emph{LTC4365ITS8}) steuert die Back-to-Back-MOSFETs \texttt{Q1}/\texttt{Q2} (\emph{AO4406A}, \qty{30}{\volt}) sowie \texttt{Q3} (\emph{AO4407A}, \qty{-30}{\volt}) mit einer Unterspannungsschwelle von \qty{5,50}{\volt} (\qty{5,78}{\volt} Hysterese) und einer Überspannungsschwelle von \qty{13,52}{\volt} (3S) bzw. \qty{8,75}{\volt} (2S). Der Fensterkomparator \texttt{U16} (\emph{TPS3700DDCR}) schaltet in Verbindung mit \texttt{SW4} die Antriebsfreigabe. TVS-Dioden \texttt{D1} (\emph{SMBJ13A}) und optional \texttt{D14} (\emph{SMBJ8.5A}) klemmen Schaltspitzen.
+  \item \textbf{USB-C und 2S-Laderegler:} Die USB-C-Buchse wird über \texttt{U10} (\emph{TUSB320LAIRWBR}), ESD-Schutz \texttt{U4} (\emph{USBLC6-2SC6}), OVP/OCP \texttt{U17} (\emph{NCP361SNT1G}, \qtyrange{0,55}{0,75}{\ampere}) sowie den Komparator \texttt{U14} (\emph{TLV3011AIDBVR}) abgesichert. Für 2S-Betrieb steht der Laderegler \texttt{U12} (\emph{BQ25886RGER}, \qty{0,25}{\ampere}) bereit, der im 3S-Standard über \texttt{R87} (DNP) deaktiviert bleibt.
+  \item \textbf{Abwärtswandler:} Zwei synchrone Buck-Converter versorgen die Schienen: \texttt{U1} (\emph{AP63205WU}) erzeugt \qty{5,0}{\volt}, während \texttt{U2} (\emph{AP63200WU-7}, in Rev.~2.5d als Ersatz für den \emph{AP63201WU-7} eingeführt) über das Rückkoppelnetzwerk \texttt{R93} (\qty{47}{\kilo\ohm}) / \texttt{R94} (\qty{15}{\kilo\ohm}) exakt \qty{3,31}{\volt} bereitstellt \cite{Diodes_AP63203}. Ergänzend dienen \texttt{U9} (\emph{AP2112K-3.3}) für die USB-\qty{3,3}{\volt}-Versorgung und \texttt{U11} (\emph{TPS22919DCKR}) als Lastschalter.
 \end{itemize}
+
+\subsection{Mikrocontroller, Treiber, Sensorik und Status-LEDs}
+Zentrale Recheneinheit ist \texttt{U3} (\emph{ESP32-S3-WROOM-1-N8}, \qty{8}{\mega\byte} Flash, kein PSRAM \cite{EspressifESP32S3}) mit USB-Datenleitungen auf \texttt{GPIO19}/\texttt{GPIO20}, Debug-UART0 (\texttt{GPIO43}/\texttt{GPIO44} an \texttt{J3}) und Batteriespannungsmessung \texttt{BAT\_ADC} auf \texttt{GPIO3}. Ein 10-poliger vertikaler JST-GH-Steckverbinder (\texttt{J2}) bindet die sechs analogen Liniensensor-Kanäle \texttt{LS1}--\texttt{LS6} über \qty{100}{\ohm}-Serienwiderstände direkt an \texttt{ADC1} an (Tabelle~\ref{tab:j2_pinout}).
 
 \begin{table}[htbp]
 \centering
@@ -115,45 +144,57 @@ Gegenüber dem ursprünglichen Arbeitsstand wurden folgende Verbesserungen umges
 \textbf{Pin J2} & \textbf{Netzname} & \textbf{ESP32-S3 GPIO} & \textbf{ADC-Kanal} & \textbf{Funktion / Hinweis} \\
 \midrule
 1 & \texttt{GND} & -- & -- & Hauptmasse (Rückleitung) \\
-2 & \texttt{VBAT\_SW} & -- & -- & Geschaltete 2S-Akkuspannung (\qtyrange{6,4}{8,4}{\volt}) \\
+2 & \texttt{VBAT\_SW} & -- & -- & Geschaltete Akkuspannung (2S/3S) \\
 3 & \texttt{GND} & -- & -- & Zweite Masseleitung (Sensor-Referenz) \\
-4 & \texttt{+3.3V} & -- & -- & Geregelte \qty{3,3}{\volt}-Versorgung \\
-5 & \texttt{LS1} & \texttt{GPIO4} & \texttt{ADC1\_CH3} & CNY70 \texttt{U1} (links außen), über \qty{100}{\ohm} (\texttt{R3}) \\
-6 & \texttt{LS2} & \texttt{GPIO5} & \texttt{ADC1\_CH4} & CNY70 \texttt{U2}, über \qty{100}{\ohm} (\texttt{R4}) \\
-7 & \texttt{LS3} & \texttt{GPIO6} & \texttt{ADC1\_CH5} & CNY70 \texttt{U3} (links Mitte), über \qty{100}{\ohm} (\texttt{R29}) \\
-8 & \texttt{LS4} & \texttt{GPIO7} & \texttt{ADC1\_CH6} & CNY70 \texttt{U4} (rechts Mitte), über \qty{100}{\ohm} (\texttt{R30}) \\
-9 & \texttt{LS5} & \texttt{GPIO9} & \texttt{ADC1\_CH8} & CNY70 \texttt{U5}, über \qty{100}{\ohm} (\texttt{R31}) \\
-10 & \texttt{LS6} & \texttt{GPIO10} & \texttt{ADC1\_CH9} & CNY70 \texttt{U6} (rechts außen), über \qty{100}{\ohm} (\texttt{R32}) \\
+4 & \texttt{+3.3V} & -- & -- & Geregelte \qty{3,31}{\volt}-Versorgung \\
+5 & \texttt{LS1} & \texttt{GPIO4} & \texttt{ADC1\_CH3} & CNY70 \texttt{U1} (links außen), über \qty{100}{\ohm} \\
+6 & \texttt{LS2} & \texttt{GPIO5} & \texttt{ADC1\_CH4} & CNY70 \texttt{U2}, über \qty{100}{\ohm} \\
+7 & \texttt{LS3} & \texttt{GPIO6} & \texttt{ADC1\_CH5} & CNY70 \texttt{U3} (links Mitte), über \qty{100}{\ohm} \\
+8 & \texttt{LS4} & \texttt{GPIO7} & \texttt{ADC1\_CH6} & CNY70 \texttt{U4} (rechts Mitte), über \qty{100}{\ohm} \\
+9 & \texttt{LS5} & \texttt{GPIO9} & \texttt{ADC1\_CH8} & CNY70 \texttt{U5}, über \qty{100}{\ohm} \\
+10 & \texttt{LS6} & \texttt{GPIO10} & \texttt{ADC1\_CH9} & CNY70 \texttt{U6} (rechts außen), über \qty{100}{\ohm} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Abbildung~\ref{fig:pcb_main_sch} zeigt die überarbeiteten Schaltplanseiten des Mikrocontroller- und LED-Teils aus dem KiCad-Projekt \texttt{Tumbler\_Stage1}. Bewusst offen für Stufe~2 (und im Labor vor der Fertigungsfreigabe noch abzuschließen) ist die Durchschaltung von \texttt{VBAT\_SW} an \texttt{J2.2} über den noch zu dimensionierenden 2S-Verpolschutz- und Ladekreis.
+Für die Aktorik und Umfelderfassung integriert Rev.~2.5d:
+\begin{itemize}
+  \item \textbf{Motorbrücke \& Pegelwandler:} Der Dual-H-Brücken-Treiber \texttt{U6} (\emph{TB6612FNG}) steuert beide \emph{GA37-520}-Motoren; die Logikbausteine \texttt{U7} (\emph{SN74LVC2G14DBV}) und \texttt{U18} (\emph{SN74LVC244APWR}) wandeln \qty{5}{\volt}-Encoder- und Echosignale pegelfest auf \qty{3,3}{\volt}.
+  \item \textbf{I\textsuperscript{2}C-Multiplexer \& IMU:} Der I\textsuperscript{2}C-Bus (\texttt{SDA=GPIO13}, \texttt{SCL=GPIO14}) speist den 8-Kanal-Multiplexer \texttt{U15} (\emph{TCA9548APWR}, Adresse \texttt{0x70}, \texttt{MUX\_RSTn=GPIO37}, \qty{2,2}{\kilo\ohm}-Pull-ups nach \qty{3,3}{\volt}) mit acht Lötpads (\texttt{J8}--\texttt{J15}) für die \emph{VL53L0X}-Sensoren sowie die 6-Achsen-IMU \texttt{U5} (\emph{ICM-42670-P}, Adresse \texttt{0x68}, \texttt{INT1=GPIO12}).
+  \item \textbf{Status-LEDs:} Acht adressierbare RGB-LEDs \texttt{D6}--\texttt{D13} (\emph{WS2812B-2020-V6}) werden über den Pegelwandler \texttt{U13} (\emph{SN74AHCT1G125DBV}) und Serienwiderstand \texttt{R71} (\qty{220}{\ohm}) angesteuert.
+\end{itemize}
+
+\subsection{Regelprüfung (ERC/DRC), Layout und Leistungsbilanz}
+\label{sec:leistungsbilanz}
+Die abschließende Prüfung von \emph{Tumbler\_Mainboard} Rev.~2.5d in KiCad~10.0.8 (\texttt{ERC\_Rev2.5d.json} und \texttt{DRC\_Rev2.5d.json}) schloss mit \textbf{0~ERC-Fehlern}, \textbf{0~DRC-Fehlern}, \textbf{0~unverbundenen Netzen} und \textbf{0~Parity-Fehlern} ab (verbleibende Hinweise betreffen ausschließlich Bestückungsdruck-Überlappungen und fünf dokumentierte \texttt{track\_dangling}-Warnungen). Abbildung~\ref{fig:pcb_main_views} zeigt die bestückte Ober- und Unterseite der Platine und Abbildung~\ref{fig:pcb_main_schaltplan} den vollständigen Schaltplan.
 
 \begin{figure}[htbp]
   \centering
-  \begin{subfigure}[b]{0.54\textwidth}
+  \begin{subfigure}[b]{0.48\textwidth}
     \centering
-    \includegraphics[width=\textwidth]{figures/pcb_main_mcu.png}
-    \caption{Mikrocontroller-Schaltplan (\texttt{ESP32-S3}, Busgruppen).}
-    \label{fig:pcb_main_mcu}
+    \includegraphics[width=\textwidth]{figures/pcb_main_rev25d_oben.png}
+    \caption{Oberseite (\texttt{F.Cu}): 180 SMD-Bauteile (3S-Standard).}
+    \label{fig:pcb_main_oben}
   \end{subfigure}
   \hfill
-  \begin{subfigure}[b]{0.43\textwidth}
+  \begin{subfigure}[b]{0.48\textwidth}
     \centering
-    \includegraphics[width=\textwidth]{figures/pcb_main_rgb.png}
-    \caption{Status-LED-Teilschaltung (\texttt{R28} Pulldown).}
-    \label{fig:pcb_main_rgb}
+    \includegraphics[width=\textwidth]{figures/pcb_main_rev25d_unten.png}
+    \caption{Unterseite (\texttt{B.Cu}): 2S-/3S-Brückenblock \& \texttt{C30}.}
+    \label{fig:pcb_main_unten}
   \end{subfigure}
-  \caption{Schaltplanauszüge der Hauptplatine \texttt{Tumbler\_Stage1} (KiCad~10).}
-  \label{fig:pcb_main_sch}
+  \caption{3D-Ansichten der Hauptplatine \texttt{Tumbler\_Mainboard} Rev.~2.5d (\qtyproduct{76,962 x 80,518}{\milli\meter}) aus KiCad.}
+  \label{fig:pcb_main_views}
 \end{figure}
 
-\subsection{Übergang zu Stufe 2 und Leistungs- bzw. Akkulaufzeitbilanz}
-\label{sec:leistungsbilanz}
-Die gezielte Netzlistenprüfung von \texttt{Tumbler\_Stage1} bestätigte 51 von 51 Signalverbindungen ohne Befund (ERC-Kategorien \texttt{net\_not\_bus\_member}, \texttt{pin\_not\_driven} und \texttt{multiple\_net\_names} jeweils~0). Im ungefilterten Gesamt-ERC verblieben lediglich drei dokumentierte Meldungen (\texttt{power\_pin\_not\_driven}, \texttt{isolated\_pin\_label} sowie \texttt{pin\_to\_pin}), die direkt auf den bewusst noch offenen Leistungspfad von \texttt{VBAT\_SW} zurückgehen. Dieser wird in Stufe~2 gemeinsam mit der 2S-USB-C-Lade- und Schutzschaltung sowie der endgültigen Entscheidung zwischen \emph{LSM6DSV} und \emph{MPU6050} geschlossen.
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/pcb_main_rev25d_schaltplan.pdf}
+  \caption{Gesamtschaltplan der Hauptplatine \texttt{Tumbler\_Mainboard} Rev.~2.5d (KiCad~10.0.8).}
+  \label{fig:pcb_main_schaltplan}
+\end{figure}
 
-Für die Auslegung der Strompfade und Sicherungen wurde eine vollständige Leistungsbilanz bei Nennspannung $U_{\mathrm{Bat}} = \qty{7,4}{\volt}$ aufgestellt (Tabelle~\ref{tab:leistungsbilanz}).
+Für die Auslegung der Strompfade und der \qty{5}{\ampere}-Sicherung \texttt{F1} wurde eine Leistungsbilanz aufgestellt (Tabelle~\ref{tab:leistungsbilanz}).
 
 \begin{table}[htbp]
 \centering
@@ -163,59 +204,56 @@ Für die Auslegung der Strompfade und Sicherungen wurde eine vollständige Leist
 \toprule
 \textbf{Verbraucher} & \textbf{Schiene} & \textbf{Typ. Strom} & \textbf{Max. Strom} & \textbf{Typ. Leistung} \\
 \midrule
-ESP32-S3-WROOM-1 (Dual-Core) & \qty{3,3}{\volt} & \qty{140}{\milli\ampere} & \qty{350}{\milli\ampere} & \qty{0,46}{\watt} \\
-8$\times$ VL53L0/1XV2 (kontinuierlich) & \qty{3,3}{\volt} & \qty{160}{\milli\ampere} & \qty{240}{\milli\ampere} & \qty{0,53}{\watt} \\
-6$\times$ CNY70 Phototransistoren + IMU & \qty{3,3}{\volt} & \qty{15}{\milli\ampere} & \qty{25}{\milli\ampere} & \qty{0,05}{\watt} \\
-6$\times$ CNY70 IR-LEDs (2 Stränge) & \texttt{VBAT\_SW} & \qty{40}{\milli\ampere} & \qty{52}{\milli\ampere} & \qty{0,30}{\watt} \\
-2$\times$ GA37-520 Motoren (Fahrt / Stall) & \texttt{VBAT\_SW} & \qty{600}{\milli\ampere} & \qty{3200}{\milli\ampere} & \qty{4,44}{\watt} \\
+ESP32-S3-WROOM-1-N8 (Dual-Core) & \qty{3,31}{\volt} & \qty{140}{\milli\ampere} & \qty{350}{\milli\ampere} & \qty{0,46}{\watt} \\
+8$\times$ VL53L0X + TCA9548APWR & \qty{3,31}{\volt} & \qty{160}{\milli\ampere} & \qty{240}{\milli\ampere} & \qty{0,53}{\watt} \\
+6$\times$ CNY70 Phototransistoren + IMU & \qty{3,31}{\volt} & \qty{15}{\milli\ampere} & \qty{25}{\milli\ampere} & \qty{0,05}{\watt} \\
+8$\times$ WS2812B-2020-V6 (Status-LEDs) & \qty{5,0}{\volt} & \qty{40}{\milli\ampere} & \qty{160}{\milli\ampere} & \qty{0,20}{\watt} \\
+6$\times$ CNY70 IR-LEDs (2 Stränge) & \texttt{VBAT\_SW} & \qty{40}{\milli\ampere} & \qty{45}{\milli\ampere} & \qty{0,44}{\watt} \\
+2$\times$ GA37-520 Motoren (Fahrt / Stall) & \texttt{VMOT} & \qty{600}{\milli\ampere} & \qty{3200}{\milli\ampere} & \qty{4,44}{\watt} \\
 \midrule
-\textbf{Gesamt (inkl. $\eta_{\mathrm{Buck}} = 90\,\%$)} & \textbf{2S Li-Ion} & \textbf{$\approx \qty{800}{\milli\ampere}$} & \textbf{$\approx \qty{3550}{\milli\ampere}$} & \textbf{$\approx \qty{5,9}{\watt}$} \\
+\textbf{Gesamt (inkl. $\eta_{\mathrm{Buck}} = 90\,\%$)} & \textbf{2S/3S Li-Ion} & \textbf{$\approx \qty{850}{\milli\ampere}$} & \textbf{$\approx \qty{3700}{\milli\ampere}$} & \textbf{$\approx \qty{6,1}{\watt}$} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Mit einem gängigen 2S-Li-Ion-Pack der Kapazität $C_{\mathrm{Bat}} = \qty{2600}{\milli\ampere\hour}$ und einer nutzbaren Entladetiefe von \qty{85}{\percent} ergibt sich im kontinuierlichen Fahr- und Einparkbetrieb eine rechnerische Betriebsdauer von:
-\begin{equation}
-  t_{\mathrm{Betrieb}} \approx \frac{0{,}85 \cdot \qty{2600}{\milli\ampere\hour}}{\qty{800}{\milli\ampere}} \approx \qty{2,76}{\hour}
-  \label{eq:akkulaufzeit}
-\end{equation}
-Damit ist ein ganzer Labor- oder Prüfungstag problemlos mit einer einzigen Akkuladung abdeckbar.
+Mit einem Li-Ion-Pack der Kapazität $C_{\mathrm{Bat}} = \qty{2600}{\milli\ampere\hour}$ und einer nutzbaren Entladetiefe von \qty{85}{\percent} ergibt sich im kontinuierlichen Fahr- und Einparkbetrieb eine rechnerische Betriebsdauer von über zwei Stunden, sodass ein gesamter Labor- oder Prüfungstag problemlos mit einer Akkuladung abgedeckt werden kann.
 
 % ==============================================================================
-\section{Mechanische Konstruktion und CAD-Evolution (v1 bis v10.0)}
+\section{Mechanische Konstruktion und CAD-Evolution (v1 bis v11 Compact)}
 \label{sec:cad_evolution}
 % ==============================================================================
-Das Fahrgestell bildet das mechanische Rückgrat des Roboters. Statt einer manuellen, schwer änderbaren Maus-Konstruktion wurde das komplette Chassis samt einem 127-Körper-Digital-Mock-Up (\gls{dmu}) parametrisch in Python (\texttt{build123d} / OpenCASCADE BRep-Kern sowie Fusion-360-API-Skripte) nach dem \gls{ssot}-Prinzip aufgebaut. Jede Änderung an Platinenmaßen, Schraubenabständen oder Wandstärken propagiert dadurch automatisch und widerspruchsfrei in das gesamte 3D-Modell.
+Das Fahrgestell bildet das mechanische Rückgrat des Roboters. Statt einer manuellen, schwer änderbaren Maus-Konstruktion wurde das komplette Chassis samt Digital Mock-Up (\gls{dmu}) parametrisch in Python (\texttt{build123d} / OpenCASCADE-BRep-Kern sowie Fusion-360-Skripte) nach dem \gls{ssot}-Prinzip aufgebaut. Jede Änderung an Platinenmaßen, Schraubenabständen oder Wandstärken propagiert dadurch automatisch und widerspruchsfrei in das gesamte 3D-Modell.
 
 \subsection{Chronologische Fehleranalyse und Iterationsstufen}
-Die Entwicklung durchlief zehn konstruktive Hauptrevisionen, in denen reale Probleme aus der Vorversion schrittweise aufgedeckt und systematisch beseitigt wurden (Tabelle~\ref{tab:cad_evolution}).
+Die Entwicklung durchlief elf konstruktive Hauptrevisionen, in denen sowohl geometrische Kollisionen aus der Vorversion als auch praktische Erkenntnisse aus dem ersten Realdruck und der Entwurfsprüfung systematisch behoben wurden (Tabelle~\ref{tab:cad_evolution}).
 
 \begin{table}[htbp]
 \centering
-\caption{Entwicklungshistorie des 3D-Chassis von der Nachkonstruktion (v1) bis zum druckfertigen Release (v10.0).}
+\caption{Entwicklungshistorie des 3D-Chassis von der Nachkonstruktion (v1/v2) bis zur kompakten Endfassung (v11 Compact).}
 \label{tab:cad_evolution}
-\begin{tabular}{@{}p{1.5cm}p{3.6cm}p{8.9cm}@{}}
+\begin{tabular}{@{}p{1.8cm}p{3.5cm}p{8.7cm}@{}}
 \toprule
 \textbf{Version} & \textbf{Schwerpunkt} & \textbf{Erkannte Schwachstelle und konstruktive Lösung} \\
 \midrule
-v1--v2 & Reverse Engineering & Nachbildung des handvermessenen Originalgehäuses (\qtyproduct{120 x 176}{\milli\meter}). Ergebnis: zu wenig Bauraum für 2S-Akku und keine geschützten LiDAR-Aufnahmen. \\
+v1--v2 & Reverse Engineering & Nachbildung des handvermessenen Originalgehäuses (\texttt{Gehaeuse\_3D\_Modell\_v2.stl}, \qtyproduct{120,0 x 182,0 x 30,0}{\milli\meter}, \qty{98,44}{\centi\meter\cubed}, ca. \qty{122,1}{\gram}). Zu wenig Bauraum für 2S-Akku und keine Sensoraufnahmen. \\
 v3 & Integration 6$\times$ LiDAR & Erste integrierte Sensor-Pods für \emph{VL53L0/1XV2} (\qty{19,5}{\milli\meter} Lochabstand). Schwachstelle: zu wenig Platz hinter verlöteten Stiftleisten zum Einstecken von Dupont-Kabeln. \\
-v4--v6 & Crash-Bumper \& Stecker-Dummies & Einführung eines \qty{6,0}{\milli\meter} Crash-Bumpers, \qty{4,0}{\milli\meter} Bodenplatte und realer \qty{24}{\milli\meter} roter Stecker-Dummies. Erste automatisierte BRep-Kollisionsprüfung. \\
-v7--v8 & Upgrade auf 8$\times$ LiDAR & Erweiterung auf \qty{360}{\degree}-Abdeckung (zusätzliche Front- und Heck-Mittensensoren \texttt{3a}/\texttt{3h}). Akkufach auf \qtyproduct{78,0 x 43,3 x 21,5}{\milli\meter} erweitert. \\
-v9 & Zero-Collision-DMU & Beseitigung aller `.solids()[0]`-Trunkierungen (121 Einzelkörper geprüft), Schutz der 4 Standoffs (\texttt{H1}--\texttt{H4}) und geschlossene \qtyrange{3,85}{4,30}{\milli\meter} Pod-Dächer. \\
-\textbf{v10.0} & \textbf{Print-Ready DfAM} & \textbf{1)} Blockierende Querwand hinter Motoren ($Y = +2{,}5..+4{,}5\text{ mm}$) komplett entfernt; \textbf{2)} nach oben offener \emph{Slide-In} Schalter-C-Kanal + Snap-On Clip; \textbf{3)} Stadium-Laschentaschen \& \qty{1,80}{\milli\meter} M2-Teardrop-Sacklöcher; \textbf{4)} 4$\times$ M3-Sechskant-Mutterntaschen; \textbf{5)} 100\,\% Watertight STL. \\
+v4--v6 & Crash-Bumper \& Stecker-Dummies & Einführung eines \qty{6,0}{\milli\meter} Crash-Bumpers, \qty{4,0}{\milli\meter} Bodenplatte und realer \qty{24}{\milli\meter} Stecker-Dummies. Erste automatisierte BRep-Kollisionsprüfung. \\
+v7--v8 & Upgrade auf 8$\times$ LiDAR & Erweiterung auf \qty{360}{\degree}-Abdeckung (zusätzliche Front-/Heck-Sensoren \texttt{3a}/\texttt{3h}). Akkufach auf \qtyproduct{78,0 x 43,3 x 21,5}{\milli\meter} erweitert. \\
+v9 & Erster Realdruck (P1S) & Erster erfolgreicher PETG-Druck (\texttt{Druck\_v9/}, \qty{45}{\degree} diagonal, \qty{5}{\hour}\,\qty{38}{\minute}, \qty{174}{\gram}); Standoffs um +\qty{4}{\milli\meter} auf $Z=\qty{29,5}{\milli\meter}$ erhöht. Erkannte Mängel: blockierte Heck-Sensoren \texttt{3f}--\texttt{3h}, geschlossener Schaltersteg. \\
+v10.0 & Print-Ready & Entfernen der Heck-Querwand, nach oben offener \emph{Slide-In}-Schalterkanal + Clip, M3-Sechskant-Mutterntaschen (SW \qty{5,75}{\milli\meter}), Dual-Mode-Standoffs, \qty{0}{\gram} Support. Zusätzlich \texttt{v10\_\allowbreak Bare\_\allowbreak Chassis\_\allowbreak NoSensors} und \texttt{v10\_\allowbreak Chassis\_\allowbreak NoLiDAR\_\allowbreak WithLineSensor} (\qty{229,5}{\milli\meter}, \qty{137,13}{\centi\meter\cubed}, ca. \qty{170,0}{\gram}). \\
+\textbf{v11 Compact} & \textbf{Verkürzung nach Review} & Nach Review durch Prof.~Stefan Kummer und Bohrungskorrektur (\texttt{4cabdb1}): Gesamtlänge auf \qty{179,0}{\milli\meter} reduziert ($-22{,}0\,\%$), Akkufach \qty{76,0}{\milli\meter}, \qty{21,5}{\milli\meter}-Frontbumper durch flache \qty{8,0}{\milli\meter}-Aufnahme ersetzt, \qty{0}{\degree}-Druck auf P1S, \qty{92,37}{\centi\meter\cubed} (ca. \qty{114,5}{\gram}). \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Abbildung~\ref{fig:cad_evolution_imgs} illustriert diesen schrittweisen Reifeprozess vom schlichten Ausgangsmodell~(v2) über die erste LiDAR-Integration~(v3) bis zum vollständigen 127-Körper-DMU der Revision~v10.0.
+Abbildung~\ref{fig:cad_evolution_imgs} illustriert diesen Reifeprozess vom schlichten Ausgangsmodell~(v2) über die erste LiDAR-Integration~(v3) bis zum vollständigen 127-Körper-DMU der 8-Sensor-Variante~v10.0. Die Zwischenstufen~v4 und~v6 zeigt Abbildung~\ref{fig:cad_v4_v6}, während Abbildung~\ref{fig:cad_v11_compact} das resultierende Kompaktchassis~\texttt{v11\_Compact\_Chassis\_NoLiDAR\_WithLineSensor} darstellt.
 
 \begin{figure}[htbp]
   \centering
   \begin{subfigure}[b]{0.48\textwidth}
     \centering
     \includegraphics[width=\textwidth]{figures/v2_clean_engineering_views.png}
-    \caption{Revision~v2: Nachkonstruktion des Ausgangsgehäuses.}
+    \caption{Revision~v2: Nachkonstruktion des Ausgangsgehäuses (\qtyproduct{120,0 x 182,0 x 30,0}{\milli\meter}).}
     \label{fig:cad_v2}
   \end{subfigure}
   \hfill
@@ -255,13 +293,15 @@ Abbildung~\ref{fig:cad_evolution_imgs} illustriert diesen schrittweisen Reifepro
   \label{fig:cad_v4_v6}
 \end{figure}
 
-\subsection{Detailkonstruktion der kritischen Baugruppen in Revision v10.0}
-Bei der abschließenden Vor-Druck-Prüfung von Revision~v9 anhand von Horizontalschnitten fielen drei praxisrelevante Montagehindernisse auf, die erst in Revision~v10.0 vollständig behoben wurden (siehe Detail-Zooms in Abbildung~\ref{fig:cad_v10_zooms} sowie die sechs Horizontalschnitte in Abbildung~\ref{fig:cad_v10_slices}):
+\subsection{Erkenntnisse aus dem Realdruck (v9) und Überarbeitung zu v10.0}
+Im Rahmen des ersten realen 3D-Drucks der Vorgängerstufe~v9 (\texttt{Druck\_v9/Tumbler\_Chassis\_v9\_P1S\_PETG-Basic\_v2\_Support.gcode.3mf}, \qty{45}{\degree} diagonal auf dem \qtyproduct{256 x 256}{\milli\meter}-Bett des \emph{Bambu Lab P1S}) traten nach \qty{5}{\hour}\,\qty{38}{\minute} Druckzeit (\qty{174}{\gram} Bambu PETG Basic, \qty{0,25}{\milli\meter} erste Schicht / \qty{0,20}{\milli\meter} Folgeschichten, 4 Wände, \qty{20}{\percent} Gyroid, \qty{255}{\celsius} Düse, \qtyrange{80}{75}{\celsius} Bett, Stützen nur vom Druckbett) wertvolle Praxis-Erkenntnisse zutage. Bereits in v9 wurden die vier Hauptplatinen-Standoffs um +\qty{4}{\milli\meter} auf $Z = \qty{29,5}{\milli\meter}$ erhöht, um \qty{5,75}{\milli\meter} Luft über dem 2S-Akku für die unterseitigen Bauteile der Hauptplatine zu schaffen.
+
+Bei der anschließenden Montage- und Schnittprüfung fielen jedoch drei konstruktive Hindernisse auf, die in Revision~v10.0 vollständig behoben wurden (siehe Detail-Zooms in Abbildung~\ref{fig:cad_v10_zooms} sowie die sechs Horizontalschnitte in Abbildung~\ref{fig:cad_v10_slices}):
 
 \begin{enumerate}
-  \item \textbf{Freiräumung des Heck-Sensorbereichs hinter den Motoren:} In Revision~v9 bildete die Vorderkante des hinteren Stoßfängers zwischen $Y = \qty{+2,5}{\milli\meter}$ und $Y = \qty{+4,5}{\milli\meter}$ eine durchgehende \qty{2,0}{\milli\meter} starke Querwand über die gesamte Fahrzeugbreite. Dadurch waren die rückwärtigen Steckerzugänge der Sensoren \texttt{3f}, \texttt{3g} und \texttt{3h} vom Motorraum abgetrennt; zusätzlich ragten die äußeren Bumper-Ecken um \qty{30,49}{\milli\meter\cubed} vor die seitlichen Befestigungslaschen von \texttt{3f} und \texttt{3g}. In v10.0 wurde diese Querwand ersatzlos entfernt: Der offene Servicebereich (\texttt{rear\_plaza}) erstreckt sich nun von $Y = \qty{-4,0}{\milli\meter}$ bis $Y = \qty{+24,8}{\milli\meter}$ über die volle Breite $X = \qtyrange{20,5}{99,5}{\milli\meter}$ und mündet direkt in einen \qty{24,0}{\milli\meter} breiten Mittelkanal ($X = \qtyrange{48}{72}{\milli\meter}$). Zwei durchgehende Längs-Versteifungsrippen ($Z = \qtyrange{4,0}{6,8}{\milli\meter}$) verlaufen mit \qty{0,5}{\milli\meter} Luft unterhalb der \emph{GA37-520}-Motoren ($Z \ge \qty{7,3}{\milli\meter}$) und stellen die volle Biegesteifigkeit des Hecks sicher.
-  \item \textbf{Nach oben offener „Slide-In“-C-Führungskanal für den Ein-/Aus-Schalter:} Da der \qtyproduct{13 x 13}{\milli\meter} große Wippenschalter vor dem Einbau bereits fest mit den Akkuzuleitungen verlötet ist, blockierte ein geschlossener oberer Wandriegel das Einschieben. In v10.0 ist die linke Seitenwand bei $Y = \qtyrange{-128,15}{-114,85}{\milli\meter}$ ab $Z = \qty{8,35}{\milli\meter}$ nach oben vollständig geöffnet. Ein gestuftes C-Profil (\qty{15,2}{\milli\meter} äußere Blendennut, \qty{13,3}{\milli\meter} Körperführung, \qty{10,2}{\milli\meter} innerer Lötfahnenschlitz) mit \qty{45}{\degree}-Einführfase hält den Schalter beim Betätigen formschlüssig in $+X$- und $-X$-Richtung fest. Ein separat druckbarer, werkzeugloser \emph{Snap-On}-Halteclip (\texttt{5b}) verriegelt ihn abschließend nach oben.
-  \item \textbf{Stadium-Laschentaschen und M2-Teardrop-Sacklöcher:} Eine genaue Analyse zeigte, dass kreisförmige Laschen-Aussparungen (\diameter\,\qty{5,9}{\milli\meter}) am Übergang zum Rechteckkörper eine Engstelle von nur \qty{4,89}{\milli\meter} erzeugen, während reale \emph{VL53L0/1XV2}-Platinen durchgehend \qty{5,50}{\milli\meter} hohe gerade Befestigungslaschen besitzen. Alle acht Taschen wurden daher als echte Stadium-/Langloch-Kontur (\qtyproduct{19,5 x 6,0}{\milli\meter} + \qtyproduct{16,3 x 11,0}{\milli\meter}) konstruiert. Die sechzehn massiven \diameter\,\qty{7,0}{\milli\meter} Schraubendome erhalten \qty{7,0}{\milli\meter} tiefe \diameter\,\qty{1,80}{\milli\meter} M2-Kernlöcher (echter \qty{0,20}{\milli\meter} Gewindebiss für selbstfurchende M2-Schrauben in PLA/PETG) mit \qty{45}{\degree}-Teardrop-First gegen Durchhängen im horizontalen FDM-Druck, \diameter\,\qty{2,2}{\milli\meter} Einführfase und \qty{3,50}{\milli\meter} geschlossenem Boden.
+  \item \textbf{Freiräumung des Heck-Sensorbereichs hinter den Motoren:} In Revision~v9 bildete die Vorderkante des hinteren Stoßfängers zwischen $Y = \qty{+2,5}{\milli\meter}$ und $Y = \qty{+4,5}{\milli\meter}$ eine durchgehende \qty{2,0}{\milli\meter} starke Querwand über die gesamte Fahrzeugbreite. Dadurch waren die rückwärtigen Steckerzugänge der Sensoren \texttt{3f}, \texttt{3g} und \texttt{3h} vom Motorraum abgetrennt; zusätzlich ragten die äußeren Bumper-Ecken vor die seitlichen Befestigungslaschen von \texttt{3f} und \texttt{3g}. In v10.0 wurde diese Querwand ersatzlos entfernt: Der offene Servicebereich (\texttt{rear\_plaza}) mündet nun direkt in einen \qty{24,0}{\milli\meter} breiten Mittelkanal ($X = \qtyrange{48}{72}{\milli\meter}$), während zwei Längs-Versteifungsrippen unterhalb der \emph{GA37-520}-Motoren die Biegesteifigkeit sicherstellen.
+  \item \textbf{Nach oben offener „Slide-In“-C-Führungskanal für den Ein-/Aus-Schalter:} Da der \qtyproduct{13 x 13}{\milli\meter} große Wippenschalter vor dem Einbau bereits fest mit den Akkuzuleitungen verlötet ist, blockierte ein geschlossener oberer Wandriegel das Einschieben. In v10.0 (und identisch in v11) ist die linke Seitenwand nach oben vollständig geöffnet. Ein gestuftes C-Profil (\qty{15,2}{\milli\meter} äußere Blendennut, \qty{13,3}{\milli\meter} Körperführung, \qty{10,2}{\milli\meter} innerer Lötfahnenschlitz) mit \qty{45}{\degree}-Einführfase hält den Schalter beim Betätigen formschlüssig fest; ein separat druckbarer \emph{Snap-On}-Halteclip (\texttt{v10\_Switch\_Retainer\_Clip}) verriegelt ihn werkzeuglos nach oben.
+  \item \textbf{Stadium-Laschentaschen und M2-Teardrop-Sacklöcher:} Kreisförmige Laschen-Aussparungen (\diameter\,\qty{5,9}{\milli\meter}) erzeugten eine Engstelle von \qty{4,89}{\milli\meter}, während reale \emph{VL53L0/1XV2}-Platinen durchgehend \qty{5,50}{\milli\meter} hohe gerade Befestigungslaschen besitzen. Alle acht Taschen wurden daher als echte Stadium-/Langloch-Kontur (\qtyproduct{19,5 x 6,0}{\milli\meter}) ausgeführt; die sechzehn \diameter\,\qty{7,0}{\milli\meter} Schraubendome erhielten \qty{7,0}{\milli\meter} tiefe \diameter\,\qty{1,80}{\milli\meter} M2-Kernlöcher mit \qty{45}{\degree}-Teardrop-First gegen Durchhängen im FDM-Druck.
 \end{enumerate}
 
 \begin{figure}[htbp]
@@ -278,29 +318,70 @@ Bei der abschließenden Vor-Druck-Prüfung von Revision~v9 anhand von Horizontal
   \label{fig:cad_v10_slices}
 \end{figure}
 
-\subsection{Normgerechte Verbindungstechnik und DfAM für den Bambu Lab P1S}
-Für eine dauerhafte, wiederholt lösbare Montage im 3D-gedruckten Kunststoff wurden alle 32 Schraubverbindungen gezielt nach \gls{dfam}-Regeln ausgelegt:
+\subsection{Kompaktrevision v11 nach Entwurfs-Review}
+Für den reinen Linienfolge- und Labyrinthbetrieb ohne LiDAR-Sensorring entstand zunächst die Zwischenvariante \texttt{v10\_\allowbreak Chassis\_\allowbreak NoLiDAR\_\allowbreak WithLineSensor} (\qty{229,5}{\milli\meter} Länge, \qty{137,13}{\centi\meter\cubed}, ca. \qty{170,0}{\gram}). Nach der konstruktiven Durchsicht durch Prof.~Stefan Kummer sowie der Korrektur der Hauptplatinen-Befestigungsbohrungen (Commit \texttt{4cabdb1}) wurde dieses Modell gezielt zu \texttt{v11\_\allowbreak Compact\_\allowbreak Chassis\_\allowbreak NoLiDAR\_\allowbreak WithLineSensor} (Abbildung~\ref{fig:cad_v11_compact}) verschlankt.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/v11_Compact_Chassis_NoLiDAR_WithLineSensor_Preview.png}
+  \caption{Kompaktchassis \texttt{v11\_\allowbreak Compact\_\allowbreak Chassis\_\allowbreak NoLiDAR\_\allowbreak WithLineSensor} (\qty{179,0}{\milli\meter} Gesamtlänge, \qty{8,0}{\milli\meter} flache Liniensensor-Frontaufnahme, \qty{0,000}{\milli\meter\cubed} B-Rep-Kollision über 86 Einzelkörper).}
+  \label{fig:cad_v11_compact}
+\end{figure}
+
+% TODO [Team]: Reales Foto des gedruckten v11-Compact-Chassis nach Fertigung auf dem Bambu Lab P1S ergänzen.
+
+Die wesentlichen konstruktiven Begründungen und Änderungen von v10 auf v11 Compact lauten:
 \begin{itemize}
-  \item \textbf{4$\times$ Hauptplatinen-Standoffs (\texttt{H1}--\texttt{H4}, \diameter\,\qty{11,0}{\milli\meter}, Dual-Mode):} Oben befindet sich eine \diameter\,\qtyproduct{4,00 x 6,0}{\milli\meter} Bohrung mit \qty{0,6}{\milli\meter} Einführfase für M3-Messing-Einschmelzgewinde (\qty{3,50}{\milli\meter} radiale Restwandstärke). Direkt darunter liegt ein \diameter\,\qtyproduct{2,50 x 7,0}{\milli\meter} M3-Kernloch, sodass im Bedarfsfall auch ohne Schmelzeinsätze direkt mit M3$\times$12-Schrauben montiert werden kann (\qty{12,50}{\milli\meter} geschlossener Boden).
-  \item \textbf{4$\times$ Liniensensor-Befestigung (Captive Hex Nut Traps):} In den \qty{8,0}{\milli\meter} starken Frontflanschen sind oberseitig vier verdrehsichere Sechskant-Mutterntaschen (Schlüsselweite \qty{5,75}{\milli\meter} für DIN-934-M3-Muttern mit \qty{0,25}{\milli\meter} FDM-Spiel, Tiefe \qty{2,80}{\milli\meter}, \qty{5,20}{\milli\meter} Flanschboden) integriert. Dadurch genügt ein einziger Innensechskantschlüssel von unten.
-  \item \textbf{8$\times$ Motorhalter-Bohrungen:} \diameter\,\qty{4,20}{\milli\meter} Durchgangsbohrungen mit unterseitiger \diameter\,\qtyproduct{8,40 x 1,60}{\milli\meter} Senkung, damit die Köpfe der M4$\times$10-Senkschrauben bündig in der \qty{4,0}{\milli\meter} Bodenplatte verschwinden.
-  \item \textbf{Akku-Fixierung:} Im rechten Batteriefach (\qtyproduct{78,0 x 43,3 x 21,5}{\milli\meter}, $+1{,}9$ bis $+\qty{3,0}{\milli\meter}$ Einbauspiel für das \qtyproduct{72,0 x 39,5 x 19,5}{\milli\meter} 2S-Pack) sind bei $Y = \qty{-112}{\milli\meter}$ und $Y = \qty{-134}{\milli\meter}$ durchgehende \qtyproduct{6,0 x 2,2}{\milli\meter} Klettband-Ösen integriert.
+  \item \textbf{Verkürzung um \qty{50,5}{\milli\meter} (\qty{-22,0}{\percent}):} Die Gesamtlänge sinkt von \qty{229,5}{\milli\meter} auf \qty{179,0}{\milli\meter}, indem das Akkufach auf eine Innenlänge von \qty{76,0}{\milli\meter} (passend für das \qtyproduct{72,0 x 39,5 x 19,5}{\milli\meter} 2S-Pack) gestrafft sowie Hauptplatine und Liniensensor näher an die \emph{GA37-520}-Antriebsmotoren gerückt wurden. Auf engen Kurvenradien und in schmalen Labyrinth-Gassen reduziert der kürzere Überhang den Schwenkradius der Fahrzeugfront erheblich.
+  \item \textbf{Entfall des \qty{21,5}{\milli\meter}-Frontbumpers:} Der hohe, klobige Front-Bumper von v10 entfiel ersatzlos zugunsten einer flachen, formfolgenden \qty{8,0}{\milli\meter}-Liniensensor-Frontaufnahme mit schmaler Schutzlippe. Dadurch sinkt das Bauteilvolumen auf \qty{92,37}{\centi\meter\cubed} bzw. ca. \qty{114,5}{\gram} (\qty{-32,6}{\percent} gegenüber \texttt{v10 NoLiDAR}).
+  \item \textbf{Gerader \qty{0}{\degree}-Druck auf dem Bambu Lab P1S:} Während v9 (\qty{270,4}{\milli\meter}) und v10 (\qty{229,5}{\milli\meter} bzw. \qty{270,36}{\milli\meter}) für das \qtyproduct{256 x 256}{\milli\meter}-Druckbett um \qty{45}{\degree} diagonal gedreht werden mussten, passt \texttt{v11 Compact} mit \qty{179,0}{\milli\meter} gerade (\qty{0}{\degree}) und ohne Stützstruktur (\qty{0}{\gram} Support) auf die Druckplatte.
+  \item \textbf{B-Rep-Kollisions- und STL-Prüfung:} Die automatisierte OpenCASCADE-Prüfung über alle 86 Einzelkörper des v11-DMU weist \qty{0,000}{\milli\meter\cubed} Kollisionsvolumen aus; das exportierte STL-Netz ist mit 24.324 Dreiecken und 0 offenen Kanten vollständig wasserdicht (\texttt{is\_watertight = True}).
 \end{itemize}
 
-Für den Druck auf dem schuleigenen \emph{Bambu Lab P1S} (\qtyproduct{256 x 256 x 256}{\milli\meter} Bauraum \cite{BambuLab_P1S}) wurde ein wichtiger geometrischer Punkt berücksichtigt: Mit einer Gesamtlänge von \qty{270,36}{\milli\meter} überschreitet das Chassis bei \qty{0}{\degree}-Ausrichtung die Bettlänge um \qty{14,4}{\milli\meter}. Durch eine Rotation um $+\qty{45}{\degree}$ um die Z-Achse sinkt der umschreibende Quader jedoch auf exakt \qtyproduct{250,53 x 250,53 x 25,50}{\milli\meter} und lässt dabei sogar die vordere linke Filament-Cutter-Sperrzone des P1S komplett frei. Die Seitenwandstärke von \qty{3,60}{\milli\meter} entspricht exakt neun geschlossenen \qty{0,40}{\milli\meter}-Wandlinien, die \qty{4,00}{\milli\meter}-Bodenplatte exakt 20 Schichten bei \qty{0,20}{\milli\meter} Schichthöhe. Alle positiven Aufbauten wurden um \qty{1,0}{\milli\meter} in die Bodenplatte eingebettet, um koplanare OpenCASCADE-Kanten auszuschließen -- die automatische Prüfung mit \texttt{trimesh} bestätigt ein **100\,\% wasserdichtes (manifold) STL-Netz** (\texttt{is\_watertight = True}, 1 Festkörper, 54.556 Dreiecke, \qty{220,8}{\centi\meter\cubed}, ca. \qty{274}{\gram} Filament, \qty{0}{\gram} Stützmaterial).
+Tabelle~\ref{tab:cad_vergleich} stellt die geometrischen und fertigungstechnischen Kennwerte der drei Meilenstein-Varianten direkt gegenüber.
+
+\begin{table}[htbp]
+\centering
+\caption{Geometrie- und Fertigungsvergleich der Chassis-Meilensteine v2, v10 NoLiDAR und v11 Compact.}
+\label{tab:cad_vergleich}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Kenngröße} & \textbf{v2 (Ausgangsmodell)} & \textbf{v10 NoLiDAR} & \textbf{v11 Compact} \\
+\midrule
+Gesamtlänge & \qty{182,0}{\milli\meter} & \qty{229,5}{\milli\meter} & \qty{179,0}{\milli\meter} \\
+Breite (Chassis) & \qty{120,0}{\milli\meter} & \qty{120,0}{\milli\meter} & \qty{120,0}{\milli\meter} \\
+Höhe (Chassis) & \qty{30,0}{\milli\meter} & \qty{25,5}{\milli\meter} & \qty{25,5}{\milli\meter} \\
+Akkufach-Innenlänge & -- & \qty{78,0}{\milli\meter} & \qty{76,0}{\milli\meter} \\
+Volumen & \qty{98,44}{\centi\meter\cubed} & \qty{137,13}{\centi\meter\cubed} & \qty{92,37}{\centi\meter\cubed} \\
+Masse (PETG, rechnerisch) & ca. \qty{122,1}{\gram} & ca. \qty{170,0}{\gram} & ca. \qty{114,5}{\gram} \\
+P1S-Druckbettausrichtung & \qty{0}{\degree} gerade & \qty{45}{\degree} diagonal & \qty{0}{\degree} gerade \\
+Stützmaterial (Support) & -- & \qty{0}{\gram} & \qty{0}{\gram} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Normgerechte Verbindungstechnik und DfAM}
+Für eine dauerhafte, wiederholt lösbare Montage im 3D-gedruckten Kunststoff wurden alle Schraubverbindungen (sowohl in v10.0 als auch in v11 Compact) gezielt nach \gls{dfam}-Regeln ausgelegt:
+\begin{itemize}
+  \item \textbf{4$\times$ Hauptplatinen-Standoffs (\texttt{H1}--\texttt{H4}, \diameter\,\qty{11,0}{\milli\meter}, Dual-Mode):} Oben befindet sich eine \diameter\,\qtyproduct{4,00 x 6,0}{\milli\meter} Bohrung mit \qty{0,6}{\milli\meter} Einführfase für M3-Messing-Einschmelzgewinde (\qty{3,50}{\milli\meter} radiale Restwandstärke). Direkt darunter liegt ein \diameter\,\qtyproduct{2,50 x 7,0}{\milli\meter} M3-Kernloch, sodass im Bedarfsfall auch ohne Schmelzeinsätze direkt mit M3$\times$12-Schrauben montiert werden kann.
+  \item \textbf{4$\times$ Liniensensor-Befestigung (Captive Hex Nut Traps):} In den \qty{8,0}{\milli\meter} starken Frontflanschen sind oberseitig vier verdrehsichere Sechskant-Mutterntaschen (Schlüsselweite \qty{5,75}{\milli\meter} für DIN-934-M3-Muttern mit \qty{0,25}{\milli\meter} FDM-Spiel, Tiefe \qty{2,80}{\milli\meter}, \qty{5,20}{\milli\meter} Flanschboden) integriert. Dadurch genügt ein einziger Innensechskantschlüssel von unten.
+  \item \textbf{8$\times$ Motorhalter-Bohrungen:} \diameter\,\qty{4,20}{\milli\meter} Durchgangsbohrungen mit unterseitiger \diameter\,\qtyproduct{8,40 x 1,60}{\milli\meter} Senkung, damit die Köpfe der M4$\times$10-Senkschrauben bündig in der \qty{4,0}{\milli\meter} Bodenplatte verschwinden.
+  \item \textbf{Akku-Fixierung:} Im rechten Batteriefach sind durchgehende \qtyproduct{6,0 x 2,2}{\milli\meter} Klettband-Ösen integriert; ein abgerundeter Kabeltunnel ($X = \qtyrange{48,0}{72,0}{\milli\meter}$, $Z = \qtyrange{4,0}{14,5}{\milli\meter}$) führt das 24-mm-Steckerkabel des Liniensensors Kollisions- und knickfrei bis \qty{2,0}{\milli\meter} vor die Akkufront.
+\end{itemize}
 
 \subsection{Mechanische Stoßfestigkeits-Abschätzung (Crash-Analyse)}
-Um sicherzustellen, dass das Chassis bei einer ungewollten Wandkollision mit $v = \qty{5}{\kilo\meter\per\hour} \approx \qty{1,39}{\meter\per\second}$ (Gesamtmasse $m \approx \qty{1,20}{\kilo\gram}$) nicht bricht, wird die mittlere Stoßkraft $F_{\mathrm{Sto\ss}}$ über einen angenommenen elastisch-plastischen Bremsweg von $s = \qty{2,0}{\milli\meter}$ abgeschätzt:
+Um sicherzustellen, dass das Chassis bei einer ungewollten Wandkollision mit $v = \qty{5}{\kilo\meter\per\hour} \approx \qty{1,39}{\meter\per\second}$ (Gesamtmasse $m \approx \qty{1,20}{\kilo\gram}$) nicht bricht, wird die mittlere Stoßkraft $F_{\text{Stoß}}$ über einen angenommenen elastisch-plastischen Bremsweg von $s = \qty{2,0}{\milli\meter}$ abgeschätzt:
 \begin{equation}
-  F_{\mathrm{Sto\ss}} = \frac{E_{\mathrm{kin}}}{s} = \frac{\frac{1}{2} \cdot m \cdot v^2}{s} = \frac{0{,}5 \cdot \qty{1,20}{\kilo\gram} \cdot (\qty{1,39}{\meter\per\second})^2}{\qty{0,002}{\meter}} \approx \qty{579}{\newton}
+  F_{\text{Stoß}} = \frac{E_{\mathrm{kin}}}{s} = \frac{\frac{1}{2} \cdot m \cdot v^2}{s} = \frac{0{,}5 \cdot \qty{1,20}{\kilo\gram} \cdot (\qty{1,39}{\meter\per\second})^2}{\qty{0,002}{\meter}} \approx \qty{579}{\newton}
   \label{eq:crash_kraft}
 \end{equation}
-Die Kraft wird über den \qty{6,0}{\milli\meter} starken Front-Bumper direkt in die beiden \qtyproduct{16 x 8}{\milli\meter} Frontflansche, die beiden Längsstreben (\qtyproduct{10 x 13,5}{\milli\meter}) und die vorderen Versteifungs-Gussets eingeleitet ($A_{\mathrm{trag}} \approx \qty{618}{\milli\meter\squared}$). Damit ergibt sich eine mittlere Druckspannung von:
+Bei der 8-Sensor-Variante~v10.0 wird die Kraft über den \qty{6,0}{\milli\meter} starken Front-Bumper direkt in die Frontflansche, Längsstreben und Versteifungs-Gussets eingeleitet ($A_{\mathrm{trag}} \approx \qty{618}{\milli\meter\squared}$). Damit ergibt sich eine mittlere Druckspannung von:
 \begin{equation}
-  \sigma_{\mathrm{Druck}} = \frac{F_{\mathrm{Sto\ss}}}{A_{\mathrm{trag}}} = \frac{\qty{579}{\newton}}{\qty{618}{\milli\meter\squared}} \approx \qty{0,94}{\mega\pascal}
+  \sigma_{\mathrm{Druck}} = \frac{F_{\text{Stoß}}}{A_{\mathrm{trag}}} = \frac{\qty{579}{\newton}}{\qty{618}{\milli\meter\squared}} \approx \qty{0,94}{\mega\pascal}
   \label{eq:crash_spannung}
 \end{equation}
-Gegenüber der konservativen zulässigen Druckfestigkeit von FDM-PETG/PLA quer zur Schichtebene ($\sigma_{\mathrm{zul}} \approx \qty{35}{\mega\pascal}$) verbleibt ein sehr großer rechnerischer Sicherheitsfaktor ($\mathrm{SF} > 35$; selbst bei einer extremen Testgeschwindigkeit von \qty{9}{\kilo\meter\per\hour} liegt $\mathrm{SF} > 11$).
+Gegenüber der konservativen zulässigen Druckfestigkeit von FDM-PETG quer zur Schichtebene ($\sigma_{\mathrm{zul}} \approx \qty{35}{\mega\pascal}$) verbleibt ein großer rechnerischer Sicherheitsfaktor ($\mathrm{SF} > 35$).
+
 
 % ==============================================================================
 \section{Gesamtstückliste (Hardware- und Normteile-BOM)}
@@ -321,16 +402,19 @@ Tabelle~\ref{tab:bom_gesamt} fasst die wesentlichen elektronischen, elektromecha
 \endhead
 \bottomrule
 \endfoot
-1 & Mikrocontroller-Modul & \emph{ESP32-S3-WROOM-1} & Hauptplatine (\texttt{U3}), Dual-Core \qty{240}{\mega\hertz} \\
-2 & H-Brücken-Motortreiber & \emph{Toshiba TB67H450FNG} & Hauptplatine (\texttt{U6}, \texttt{U7}), bis \qty{3,5}{\ampere} \\
-1 & 6-Achsen-IMU & \emph{ST LSM6DSV} (I\textsuperscript{2}C) & Hauptplatine (\texttt{U5}), Gierwinkel-Stützung \\
-1 & Abwärtswandler & \emph{Diodes AP63203} & Effiziente \qty{5}{\volt}/\qty{3,3}{\volt}-Erzeugung \\
-8 & Optische ToF-Sensoren & \emph{VL53L0/1XV2} (Breakout) & 360°-Sensorring (\texttt{3a}--\texttt{3h}), I\textsuperscript{2}C + XSHUT \\
+1 & Mikrocontroller-Modul & \emph{ESP32-S3-WROOM-1-N8} & Hauptplatine (\texttt{U3}), \qty{8}{\mega\byte} Flash \\
+1 & H-Brücken-Motortreiber & \emph{Toshiba TB6612FNG} & Hauptplatine (\texttt{U6}), Dual-H-Brücke + \texttt{U7}/\texttt{U18} \\
+1 & 8-Kanal-I\textsuperscript{2}C-Mux & \emph{TI TCA9548APWR} & Hauptplatine (\texttt{U15}, \texttt{0x70}, \texttt{GPIO37}) \\
+1 & 6-Achsen-IMU & \emph{TDK ICM-42670-P} (I\textsuperscript{2}C) & Hauptplatine (\texttt{U5}, \texttt{0x68}, \texttt{INT1=GPIO12}) \\
+2 & Abwärtswandler & \emph{AP63205WU} / \emph{AP63200WU-7} & \qty{5,0}{\volt} (\texttt{U1}) bzw. \qty{3,31}{\volt} (\texttt{U2}) \\
+1 & Schutz- \& Ladeelektronik & \emph{LTC4365}, \emph{TPS3700}, \emph{BQ25886} & 2S/3S-Schutz (\texttt{U8}, \texttt{U16}, \texttt{F1}) \& 2S-Charger (\texttt{U12}) \\
+8 & Status-LEDs & \emph{WS2812B-2020-V6} + \emph{U13} & Hauptplatine (\texttt{D6}--\texttt{D13}) \\
+8 & Optische ToF-Sensoren & \emph{VL53L0X} & 360°-Sensorring (\texttt{J8}--\texttt{J15}), via \texttt{TCA9548APWR} \\
 6 & Optische Reflexkoppler & \emph{Vishay CNY70} & Liniensensor-Platine (\texttt{U1}--\texttt{U6}), \qty{10}{\milli\meter}-Raster \\
-2 & NPN-Stromsenken & \emph{Nexperia BC817-40,215} & Liniensensor (\texttt{Q1}, \texttt{Q2}), SOT-23, $\approx \qty{20}{\milli\ampere}$ \\
+2 & NPN-Stromsenken & \emph{BCX56-16} (SOT-89) & Liniensensor (\texttt{Q1}, \texttt{Q2}), 2S/3S-unabhängig ($\approx \qty{20}{\milli\ampere}$) \\
 1 & Steckverbinder-Set & \emph{JST GH} 10-pol. (\qty{1,25}{\milli\meter}) & \texttt{SM10B-GHS-TB} / \texttt{BM10B-GHS-TBT} (\texttt{J2}) \\
 2 & DC-Getriebemotoren & \emph{GA37-520} + Encoder & Hinterachse mit 2$\times$ L-Winkel \& \diameter\,\qty{66}{\milli\meter} Rädern \\
-1 & 2S-Li-Ion-Akkupack & \qty{7,4}{\volt} nom. (\qtyrange{6,4}{8,4}{\volt}) & \qtyproduct{72 x 39,5 x 19,5}{\milli\meter}, XT30 + Balancer \\
+1 & Li-Ion-Akkupack & 3S (Std.) oder 2S (Jumper) & XT30 + Balancer, 0-Ohm-Brücken auf \texttt{B.Cu} \\
 1 & Hauptschalter & Wippenschalter \qtyproduct{13 x 13}{\milli\meter} & Linker Slide-In-C-Kanal + Snap-On Clip \\
 1 & Unibody-Chassis v10.0 & PETG/PLA (\qty{220,8}{\centi\meter\cubed}) & Bambu Lab P1S, \qty{0,2}{\milli\meter} Layer, 4 Wandlinien \\
 16 & LiDAR-Schrauben & M2$\times$6 (oder M2$\times$8) ISO 4762 & Selbstfurchend in \diameter\,\qty{1,80}{\milli\meter} Teardrop-Dome \\

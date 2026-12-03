@@ -10,7 +10,7 @@ In der vorangegangenen Diplomarbeit des Jahrgangs 2025/26 \cite{Kloeckl2026} wur
 
 \begin{itemize}
   \item \textbf{Eingeschränkte Umfelderfassung:} Der Vorgänger nutzte einzelne Ultraschallsensoren mit breiter akustischer Schallkeule. Bei schrägen Hinderniskanten (z.\,B. Begrenzungen einer Parklücke) kam es häufig zu Mehrfachreflexionen und ungenauen Kantenübergängen. Eine lückenlose \qty{360}{\degree}-Rundumsicht war damit nicht erreichbar.
-  \item \textbf{Mechanische Engstellen und Wartbarkeit:} Das bisherige 3D-gedruckte Fahrgestell bot zu wenig Einbauraum für eine geordnete Verkabelung. Insbesondere bei gesteckten Dupont-Verbindern, beim Einbau des 2S-Akkupacks sowie beim seitlichen Hauptschalter fehlten definierte Freiräume und Montagepfade.
+  \item \textbf{Mechanische Engstellen und Wartbarkeit:} Das bisherige 3D-gedruckte Fahrgestell bot zu wenig Einbauraum für eine geordnete Verkabelung. Insbesondere bei gesteckten Dupont-Verbindern, beim Einbau des 2S-/3S-Akkupacks sowie beim seitlichen Hauptschalter fehlten definierte Freiräume und Montagepfade.
   \item \textbf{Schaltungstechnische Altlasten:} Auf der älteren Liniensensor-Platine fehlten dokumentierte Dimensionierungen für die IR-Stromversorgung sowie eine definierte Begrenzung der analogen Ausgangsspannung auf den kalibrierten Messbereich des ESP32-S3-ADCs (\qty{2,9}{\volt}). Zudem waren die Anschlüsse über mehrere Einzelstecker verteilt.
   \item \textbf{Software-Struktur:} Eine einfache Hauptschleife (\emph{Super-Loop}) ohne saubere Echtzeit-Trennung zwischen Sensorabfrage, Motorregelung und übergeordneter Fahrlogik stieß bei paralleler Auswertung mehrerer Distanzsensoren rasch an deterministische Grenzen.
 \end{itemize}
@@ -22,8 +22,8 @@ Aus diesen konkreten Mängeln entstand die Motivation für unser Diplomarbeitspr
 Der Funktionsumfang des \emph{Tumbler~v3.0} wurde zu Projektbeginn gemeinsam mit dem Betreuer Prof.~Dipl.-Ing.~Michael Hollegha im Diplomarbeitsantrag festgelegt und gliedert sich in vier Schwerpunkte:
 
 \begin{enumerate}
-  \item \textbf{Neukonstruktion der Hardware und Mechanik:} Entwicklung eines 3D-druckbaren, stoßfesten Unibody-Chassis (Revision~v10.0) für den schuleigenen \emph{Bambu Lab P1S}, das alle acht optischen Distanzsensoren, die Hauptplatine, die neu geroutete Liniensensor-Platine, den 2S-Li-Ion-Akkupack, beide Antriebsmotoren sowie den Hauptschalter kollisionsfrei und wartungsfreundlich aufnimmt.
-  \item \textbf{360°-Umfelderfassung mittels 8-fach-LiDAR-Array:} Aufbau eines optischen Sensorrings aus acht \emph{VL53L0/1XV2}-Modulen an einem gemeinsamen I\textsuperscript{2}C-Bus mit sequenzieller \gls{xshut}-Adressvergabe, digitaler Messwertfilterung und geometrischer Erkennung von Längsparklücken.
+  \item \textbf{Neukonstruktion der Hardware und Mechanik:} Entwicklung eines 3D-druckbaren, stoßfesten Unibody-Chassis (Revision~v10.0) für den schuleigenen \emph{Bambu Lab P1S}, das alle acht optischen Distanzsensoren, die Hauptplatine (\emph{Tumbler\_Mainboard} Rev.~2.5d), die neu geroutete Liniensensor-Platine (\emph{Liniensensor\_Redesign} R2 / Layout~R3.1), den 2S-/3S-Li-Ion-Akkupack, beide Antriebsmotoren sowie den Hauptschalter kollisionsfrei und wartungsfreundlich aufnimmt. Ergänzend entstand nach einer Projektbegutachtung durch Prof.~Kummer eine kompakte Linien- und Labyrinth-Variante (\texttt{v11\_Compact\_Chassis\_NoLiDAR\_WithLineSensor}, \qty{179,0}{\milli\meter} Länge).
+  \item \textbf{360°-Umfelderfassung mittels 8-fach-LiDAR-Array:} Aufbau eines optischen Sensorrings aus acht \emph{VL53L0X}-Modulen über den 8-Kanal-I\textsuperscript{2}C-Multiplexer \emph{TCA9548APWR} (\texttt{0x70}) auf der Hauptplatine bzw. mit sequenzieller \gls{xshut}-Adressvergabe im Software-Prototyp, ergänzt um digitale Messwertfilterung und geometrische Erkennung von Längsparklücken.
   \item \textbf{Echtzeitfähige Antriebs- und Kursregelung:} Implementierung einer modularen C++-Firmware unter \emph{ESP-IDF} und \emph{FreeRTOS} mit kaskadierter diskreter PID-Drehzahlregelung, Odometrie-Auswertung über Quadratur-Encoder sowie einem zustandsbasierten Einparkautomaten (\gls{fsm}).
   \item \textbf{Verifikation und Reproduzierbarkeit:} Vollständige digitale Absicherung der Mechanik (BRep-Kollisionsprüfung, \qty{25}{\degree}-Sichtkegel-Audit, Montagepfad-Simulation), elektrische Regelprüfungen (ERC/DRC in KiCad) sowie ein strukturierter Labortestplan für das real aufgebaute Fahrzeug.
 \end{enumerate}
@@ -47,18 +47,18 @@ Um die technischen Teilbereiche eindeutig voneinander abzugrenzen und am Projekt
 \endhead
 \bottomrule
 \endfoot
-REQ-01 & Mechanik & Monolithisches, direkt auf dem Bambu Lab P1S (\qtyproduct{256 x 256}{\milli\meter}) ohne Stützmaterial druckbares Chassis (PLA/PETG, \qty{0,4}{\milli\meter} Düse). & M \\
+REQ-01 & Mechanik & Monolithisches, direkt auf dem Bambu Lab P1S (\qtyproduct{256 x 256}{\milli\meter}) ohne Stützmaterial druckbares Parkfahrzeug-Chassis (\emph{v10.0}) sowie Kompaktvariante (\emph{v11}, \qty{179,0}{\milli\meter}, ohne LiDAR) in PLA/PETG. & M \\
 REQ-02 & Mechanik & Vollständiges Digital Mock-Up (\gls{dmu}) mit \qty{0,000}{\milli\meter\cubed} Volumenkollision zwischen Chassis, Platinen, Sensoren, Steckern, Motoren und Rädern. & M \\
 REQ-03 & Mechanik & Mindestens \qty{2,0}{\milli\meter} Restwandstärke um alle Schraubendome; geschlossene Sacklochböden gegen Durchstoßen von Schrauben. & M \\
 REQ-04 & Mechanik & Kollisionsfreie Montagepfade für alle 8 LiDAR-Sensoren (inkl. \qty{24}{\milli\meter} Stecker-Freiraum) sowie werkzeugloser Einschub (\emph{Slide-In}) des verlöteten Hauptschalters. & M \\
 REQ-05 & Mechanik & Stoßfestigkeit des Front- und Heckbereichs bei einem Aufprall mit \qty{5}{\kilo\meter\per\hour} (\qty{1,39}{\meter\per\second}) mit Sicherheitsfaktor $\mathrm{SF} \ge 3{,}0$. & S \\
-REQ-06 & Energie & Spannungsversorgung aus einem 2S-Li-Ion-Akkupack (\qtyrange{6,4}{8,4}{\volt}, \qtyproduct{72 x 39,5 x 19,5}{\milli\meter}) mit mindestens \qty{1,5}{\milli\meter} Einbauspiel umlaufend. & M \\
-REQ-07 & Elektronik & Zentraler Mikrocontroller \emph{ESP32-S3-WROOM-1} mit USB-C-Programmier- und Debug-Schnittstelle sowie 10-poligem JST-GH-Anschluss (\texttt{J2}) für den Liniensensor. & M \\
-REQ-08 & Elektronik & Sechskanalige Liniensensor-Platine (\qtyproduct{76 x 32}{\milli\meter}) mit \emph{Vishay CNY70}, konstanter IR-Bestromung ($\approx \qty{20}{\milli\ampere}$) und Ausgangsspannung $< \qty{2,9}{\volt}$ (ESP32-S3 ADC1-Grenze). & M \\
-REQ-09 & Elektronik & Fehlerfreie Schaltplan- und Layoutprüfung der Liniensensor-Platine (0~ERC-Fehler, 0~DRC-Verletzungen) sowie geprüfte Signal-Netzliste der Hauptplatine Stufe~1. & M \\
-REQ-10 & Elektronik & Getrennte Zweikanal-H-Brücken-Ansteuerung (z.\,B. \emph{TB67H450FNG}) für zwei DC-Getriebemotoren \emph{GA37-520} mit Quadratur-Encodern. & M \\
+REQ-06 & Energie & Spannungsversorgung wahlweise aus 3S- (Standardbestückung) oder 2S-Li-Ion-Akkupack (\qtyrange{6,4}{8,4}{\volt} bei 2S, bis \qty{12,6}{\volt} bei 3S) über 0-Ohm-Lötbrücken. & M \\
+REQ-07 & Elektronik & Zentraler Mikrocontroller \emph{ESP32-S3-WROOM-1-N8} mit USB-C-Schnittstelle (\emph{TUSB320LAIRWBR}) und 10-poligem JST-GH-Anschluss (\texttt{SM10B-GHS-TB}) für den Liniensensor. & M \\
+REQ-08 & Elektronik & Sechskanalige Liniensensor-Platine (\qtyproduct{76 x 32}{\milli\meter}) mit \emph{Vishay CNY70}, 2S/3S-unabhängiger Stromsenke (\emph{BCX56-16}, $\approx \qty{20}{\milli\ampere}$) und Ausgangsspannung $< \qty{2,9}{\volt}$ (ESP32-S3 ADC1-Grenze). & M \\
+REQ-09 & Elektronik & Fehlerfreie Schaltplan- und Layoutprüfung in KiCad~10.0.8: Liniensensor R3.1 (0~ERC-Fehler, 0~DRC-Verletzungen) sowie \emph{Tumbler\_Mainboard} Rev.~2.5d (0~ERC-Fehler, 0~DRC-Fehler). & M \\
+REQ-10 & Elektronik & Zweikanal-H-Brücken-Ansteuerung (\emph{TB6612FNG}) für zwei DC-Getriebemotoren \emph{GA37-520} mit Quadratur-Encodern inkl. \qty{5}{\volt}/\qty{3,3}{\volt}-Pegelwandlung. & M \\
 REQ-11 & Sensorik & Lückenlose \qty{360}{\degree}-Umfelderfassung durch acht \emph{VL53L0/1XV2}-Sensoren mit \qty{0}{\percent} Verdeckung der \qty{25}{\degree}-Sichtkegel durch Chassis, Motoren oder Räder. & M \\
-REQ-12 & Sensorik & Sequenzielle \gls{xshut}-Initialisierung und eindeutige dynamische I\textsuperscript{2}C-Adressvergabe (\texttt{0x30} bis \texttt{0x37}) ohne Buskonflikte bei Systemstart. & M \\
+REQ-12 & Sensorik & Entkoppelte Ansteuerung über den I\textsuperscript{2}C-Multiplexer \emph{TCA9548APWR} (\texttt{0x70}) auf Rev.~2.5d bzw. sequenzielle \gls{xshut}-Adressvergabe (\texttt{0x30}--\texttt{0x37}) im Software-Prototyp. & M \\
 REQ-13 & Sensorik & Messwertfilterung (Median- und EMA-Filter) zur Unterdrückung von Einzel-Ausreißern und Behandlung ungültiger Messwerte ($\ge \qty{8190}{\milli\meter}$ bzw. Timeout). & M \\
 REQ-14 & Sensorik & Geometrische Erkennung von Längsparklücken ab einer Mindestlänge von $L_{\mathrm{L\ddot{u}cke}} \ge \qty{410}{\milli\meter}$ und Tiefe $D_{\mathrm{L\ddot{u}cke}} \ge \qty{210}{\milli\meter}$ während der Vorbeifahrt. & M \\
 REQ-15 & Software & Modulare C++-Firmware unter \emph{ESP-IDF} mit \emph{FreeRTOS}-Tasks und klarer Trennung von Sensorik, Regelung und Zustandsautomat. & M \\
@@ -84,7 +84,7 @@ Die Aufgaben wurden entlang der fachlichen Schwerpunkte auf die drei Projektmitg
 \toprule
 \textbf{Teammitglied} & \textbf{Hauptverantwortung} & \textbf{Zugeordnete Arbeitspakete} \\
 \midrule
-\textbf{Christopher Schieszler} & Hardware, Schaltungstechnik, PCB-Design \& Mechanik/CAD & AP2 (Liniensensor-PCB R2), AP3 (Hauptplatine Stufe 1/2), AP4 (Unibody-Chassis v1–v10, DMU \& 3D-Druck) \\
+\textbf{Christopher Schieszler} & Hardware, Schaltungstechnik, PCB-Design \& Mechanik/CAD & AP2 (Liniensensor-PCB R2 / Layout R3.1), AP3 (Hauptplatine \emph{Tumbler\_Mainboard} Rev.~2.5c/2.5d), AP4 (Unibody-Chassis v1--v10, Kompaktchassis v11, DMU \& 3D-Druck) \\
 \textbf{Rami Muarrawi} & Sensorik, I\textsuperscript{2}C-Multiplexing \& Umfelderkennung & AP4 (CAD-Integration LiDAR-Pods), AP5 (8× VL53L0X XSHUT-Treiber \& Filterung), AP6 (Parklücken- \& Linienerkennung) \\
 \textbf{Adem Merdzic} & Embedded Software, Regelungstechnik \& Autonomie & AP7 (FreeRTOS-Architektur, Odometrie \& PID-Regler), AP8 (Einpark-FSM, Safety \& Gesamtsystem-Integration) \\
 \midrule
@@ -112,7 +112,7 @@ Die zeitliche Abfolge der neun Arbeitspakete (AP1 bis AP9) sowie der sechs verbi
 \textbf{Nr.} & \textbf{Zieltermin} & \textbf{Meilenstein} & \textbf{Abnahmekriterium / Ergebnis} \\
 \midrule
 M1 & Okt. 2026 & Projektantrag \& Konzept & Freigegebener ABA-Antrag, Lastenheft, Systemarchitektur, Git-Repository eingerichtet. \\
-M2 & Nov. 2026 & PCB \& CAD-Freeze & Fehlerfreie Liniensensor-Platine R2 (ERC/DRC = 0), Hauptplatine Stufe 1 geprüft, Chassis v10.0 druckfertig (Watertight STL). \\
+M2 & Nov./Dez. 2026 & PCB \& CAD-Freeze & Fehlerfreie Liniensensor-Platine R2/R3.1 (0~ERC/0~DRC), Hauptplatine \emph{Tumbler\_Mainboard} Rev.~2.5d (0~ERC/0~DRC), Chassis v10.0 \& Kompaktchassis v11 druckfertig. \\
 M3 & Jän. 2027 & Sensorik-Inbetriebnahme & Alle 8 LiDAR-Sensoren stabil am I\textsuperscript{2}C-Bus (\texttt{0x30}--\texttt{0x37}), CNY70-Kalibrierung im Labor verifiziert. \\
 M4 & Feb. 2027 & Regelung \& Spurfolge & Kaskadierter PID-Regler auf dem Fahrzeug abgestimmt, reproduzierbare Linienverfolgung. \\
 M5 & Mär. 2027 & Autonomes Einparken & Vollständiger Parkzyklus (Suchen, Vermessen, Rückwärts-Einparken, Stopp) am Testparcours. \\
@@ -145,8 +145,8 @@ R5 & Lieferverzögerungen bei Platinen / Bauteilen & 3 & 3 & 9 & Frühzeitige St
 Sämtliche Projektdateien (KiCad-Schaltpläne, CAD-Modelle, ESP-IDF-Quellcode und diese LaTeX-Diplomarbeit) werden zentral im GitHub-Repository \texttt{chrisitrisi/SelfDrivingRobotExperiments} verwaltet. Um Merge-Konflikte zwischen binären CAD-/PCB-Dateien und Textquellen zu vermeiden, arbeiten wir mit dedizierten Themen-Branches:
 
 \begin{itemize}
-  \item \texttt{3D\_Design}: Parametrische Python-CAD-Skripte, STEP-/STL-Fertigungsdateien und DMU-Vorschaubilder (aktueller Stand: Revision~v10.0).
-  \item \texttt{PCB}: KiCad-Projekte für den Liniensensor (\texttt{Liniensensor\_Redesign}) sowie die Hauptplatine (\texttt{Tumbler\_Stage1}), Gerber-Daten, Stücklisten und ERC-/DRC-Berichte.
+  \item \texttt{3D\_Design}: Parametrische Python-CAD-Skripte, STEP-/STL-Fertigungsdateien und DMU-Vorschaubilder (Parkroboter Revision~v10.0 sowie Kompaktvariante \texttt{v11\_Compact\_Chassis\_NoLiDAR\_WithLineSensor}).
+  \item \texttt{PCB}: KiCad-Projekte für den Liniensensor (\texttt{Liniensensor\_Redesign}, R2/R3.1) sowie die Hauptplatine (\texttt{Tumbler\_Mainboard}, Rev.~2.5c/2.5d), Gerber-Daten, BOM/CPL und ERC-/DRC-Berichte.
   \item \texttt{Main\_code}: ESP-IDF-Firmware-Projekt in C++ inklusive der Portierung der \emph{VL53L0X}-Komponente.
   \item \texttt{Dokumentation}: LaTeX-Quellen, Abbildungen, Literaturdatenbank, Antrag und Präsentationsunterlagen.
 \end{itemize}

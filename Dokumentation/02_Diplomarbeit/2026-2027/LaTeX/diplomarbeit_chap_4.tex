@@ -118,9 +118,11 @@ static void setup() {
 }
 \end{lstlisting}
 
-\subsection{I\textsuperscript{2}C-Zeitbudget-Analyse für den 8-Sensor-Betrieb}
+\subsection{I\textsuperscript{2}C-Zeitbudget-Analyse und Übergang auf den TCA9548APWR (Rev.~2.5d)}
 \label{sec:i2c_zeitbudget}
-Da alle acht \emph{VL53L0X}-Sensoren sowie die \emph{LSM6DSV}-IMU denselben I\textsuperscript{2}C-Bus nutzen, muss rechnerisch geprüft werden, ob das serielle Auslesen innerhalb der \qty{40}{\milli\second}-Periode des \texttt{LidarImuTask} zuverlässig gelingt. Im kontinuierlichen Messbetrieb (\texttt{startContinuous()}) ermittelt jeder Sensor seine Distanz autonom im Hintergrund. Das Auslesen eines 16-Bit-Ergebnisregisters (\texttt{RESULT\_RANGE\_STATUS + 10}) samt Status-Abfrage und Interrupt-Quittierung umfasst rund 6~Byte pro Sensor (inkl. Start-, Adress-, Register- und Stopp-Bits ca. 60~Taktzyklen). Für alle acht Sensoren ergibt sich damit eine reine Busbelegungszeit von:
+Auf dem endgültigen \texttt{Tumbler\_Mainboard} Rev.~2.5d wird die \gls{xshut}-Einzelverdrahtung des Prüfstands durch einen 8-Kanal-\gls{i2c}-Multiplexer \emph{TCA9548APWR} (\texttt{U15}, Adresse \texttt{0x70}, Reset über \texttt{MUX\_RSTn = GPIO37}) am \emph{ESP32-S3}-Bus (\texttt{GPIO13/14}, \qty{2,2}{\kilo\ohm} Pull-ups) ersetzt. Dadurch bleiben alle acht \emph{VL53L0X}-Steckplätze (\texttt{J8}--\texttt{J15}) ohne dynamische Adressumschreibung und ohne acht separate \texttt{XSHUT}-GPIOs getrennt ansprechbar; zusätzlich liegt die \gls{imu} \emph{ICM-42670-P} (\texttt{U5}, Adresse \texttt{0x68}, \texttt{INT1 = GPIO12}) am selben Bus.
+
+Da alle acht \emph{VL53L0X}-Sensoren sowie die \emph{ICM-42670-P}-IMU denselben I\textsuperscript{2}C-Bus nutzen, muss rechnerisch geprüft werden, ob das serielle Auslesen innerhalb der \qty{40}{\milli\second}-Periode des \texttt{LidarImuTask} zuverlässig gelingt. Im kontinuierlichen Messbetrieb (\texttt{startContinuous()}) ermittelt jeder Sensor seine Distanz autonom im Hintergrund. Das Auslesen eines 16-Bit-Ergebnisregisters (\texttt{RESULT\_RANGE\_STATUS + 10}) samt Status-Abfrage und Interrupt-Quittierung umfasst rund 6~Byte pro Sensor (inkl. Start-, Adress-, Register- und Stopp-Bits ca. 60~Taktzyklen). Für alle acht Sensoren ergibt sich damit eine reine Busbelegungszeit von:
 \begin{align}
   t_{\mathrm{Bus,100k}} &= 8 \cdot \frac{60}{\qty{100}{\kilo\hertz}} = \qty{4,80}{\milli\second} \quad (\text{12\,\% Buslast bei }\qty{40}{\milli\second}\text{ Zyklus}) \label{eq:i2c_t100} \\
   t_{\mathrm{Bus,400k}} &= 8 \cdot \frac{60}{\qty{400}{\kilo\hertz}} = \qty{1,20}{\milli\second} \quad (\text{3\,\% Buslast bei }\qty{40}{\milli\second}\text{ Zyklus}) \label{eq:i2c_t400}
@@ -163,9 +165,9 @@ Die Erkennung einer geeigneten Längsparklücke auf der rechten Fahrzeugseite ba
 \end{figure}
 
 \subsection{Kriterien für eine befahrbare Längsparklücke}
-Das Fahrzeug besitzt in Revision~v10.0 eine Gesamtlänge von $L_{\mathrm{Fzg}} = \qty{270,4}{\milli\meter}$ und eine Breite über die Antriebsräder von $B_{\mathrm{Fzg}} = \qty{184,0}{\milli\meter}$. Damit ein sicheres Rückwärts-Einparken ohne Touchieren der begrenzenden Hindernisse möglich ist, muss eine erkannte Lücke zwei geometrische Bedingungen gleichzeitig erfüllen:
+Das Fahrzeug besitzt in der 8-Sensor-Variante~v10.0 eine Gesamtlänge von $L_{\mathrm{Fzg}} = \qty{229,5}{\milli\meter}$ (gegenüber \qty{270,4}{\milli\meter} in~v9; die kompakte Linien-/Labyrinth-Variante~v11 ohne LiDAR-Ring misst \qty{179,0}{\milli\meter}) und eine Breite über die Antriebsräder von $B_{\mathrm{Fzg}} = \qty{184,0}{\milli\meter}$ (\qty{120,0}{\milli\meter} Chassisbreite). Damit ein sicheres Rückwärts-Einparken ohne Touchieren der begrenzenden Hindernisse möglich ist, muss eine erkannte Lücke zwei geometrische Bedingungen gleichzeitig erfüllen:
 \begin{align}
-  L_{\mathrm{L\ddot{u}cke}} &= s_{\mathrm{Ende}} - s_{\mathrm{Start}} \ge L_{\mathrm{Fzg}} + \Delta L_{\mathrm{Sicher}} = \qty{270,4}{\milli\meter} + \qty{139,6}{\milli\meter} = \qty{410}{\milli\meter} \label{eq:gap_len} \\
+  L_{\mathrm{L\ddot{u}cke}} &= s_{\mathrm{Ende}} - s_{\mathrm{Start}} \ge L_{\mathrm{Fzg}} + \Delta L_{\mathrm{Sicher}} = \qty{229,5}{\milli\meter} + \qty{180,5}{\milli\meter} = \qty{410}{\milli\meter} \label{eq:gap_len} \\
   D_{\mathrm{L\ddot{u}cke}} &= d_{\mathrm{3e,min,L\ddot{u}cke}} - d_{\mathrm{Wand,ref}} \ge B_{\mathrm{Fzg}} + \Delta B_{\mathrm{Sicher}} = \qty{184,0}{\milli\meter} + \qty{26,0}{\milli\meter} = \qty{210}{\milli\meter} \label{eq:gap_depth}
 \end{align}
 Um Flattern an der Hinderniskante zu vermeiden, arbeitet die Kanten-Erkennung mit einer Hysterese:
@@ -225,11 +227,11 @@ struct GapDetector {
 \section{Optische Linienerkennung und Kalibrierung}
 \label{sec:linienerkennung}
 % ==============================================================================
-Für die Spurführung während der Anfahrt werden die sechs analogen Kanäle \texttt{LS1}--\texttt{LS6} der Liniensensor-Platine (Kapitel~\ref{sec:liniensensor_pcb}) über \texttt{ADC1\_CH3} bis \texttt{ADC1\_CH9} mit \qty{100}{\hertz} abgetastet. Da Umgebungslicht, Bodenreflexion und Bauteiltoleranzen der einzelnen \emph{CNY70} variieren, durchläuft das Fahrzeug vor der Fahrt eine Zweipunkt-Kalibrierung über der hellen Fahrbahn ($U_{\mathrm{wei\ss},i}$) und der schwarzen Linie ($U_{\mathrm{schwarz},i}$).
+Für die Spurführung während der Anfahrt werden die sechs analogen Kanäle \texttt{LS1}--\texttt{LS6} der Liniensensor-Platine (Layout~R3.1, Kapitel~\ref{sec:liniensensor_pcb}) über \texttt{ADC1\_CH3} bis \texttt{ADC1\_CH9} mit \qty{100}{\hertz} abgetastet. Im kompakten Chassis~\texttt{v11\_Compact} sitzt die \qtyproduct{76,0 x 32,0}{\milli\meter} große Platine auf der flachen \qty{8,0}{\milli\meter}-Frontaufnahme (\qtyproduct{68,0 x 24,0}{\milli\meter}-M3-Raster), wodurch alle sechs \emph{CNY70}-Reflexkoppler einen definierten optischen Bodenabstand von \qty{2,0}{\milli\meter} einhalten. Da Umgebungslicht, Bodenreflexion und Bauteiltoleranzen der einzelnen \emph{CNY70} variieren, durchläuft das Fahrzeug vor der Fahrt eine Zweipunkt-Kalibrierung über der hellen Fahrbahn ($U_{\text{weiß},i}$) und der schwarzen Linie ($U_{\mathrm{schwarz},i}$).
 
-Jeder Rohmesswert $U_i$ wird anschließend auf einen normierten Schwärzungsgrad $n_i \in [0, 1]$ abgebildet (wobei $n_i = 1$ einer dunklen Linie entspricht, da $U_{\mathrm{schwarz},i} > U_{\mathrm{wei\ss},i}$):
+Jeder Rohmesswert $U_i$ wird anschließend auf einen normierten Schwärzungsgrad $n_i \in [0, 1]$ abgebildet (wobei $n_i = 1$ einer dunklen Linie entspricht, da $U_{\mathrm{schwarz},i} > U_{\text{weiß},i}$):
 \begin{equation}
-  n_i = \mathrm{clamp}_{[0, 1]}\!\left(\frac{U_i - U_{\mathrm{wei\ss},i}}{U_{\mathrm{schwarz},i} - U_{\mathrm{wei\ss},i}}\right)
+  n_i = \mathrm{clamp}_{[0, 1]}\!\left(\frac{U_i - U_{\text{weiß},i}}{U_{\mathrm{schwarz},i} - U_{\text{weiß},i}}\right)
   \label{eq:ls_norm}
 \end{equation}
 Mit den realen mechanischen Sensorpositionen $x_i \in \{-25, -15, -5, +5, +15, +25\}\,\mathrm{mm}$ (\qty{10}{\milli\meter}-Raster symmetrisch zur Fahrzeuglängsachse) ergibt sich die stufenlose seitliche Linienablage $e_{\mathrm{Linie}}$ in Millimetern durch gewichtete Schwerpunktberechnung:

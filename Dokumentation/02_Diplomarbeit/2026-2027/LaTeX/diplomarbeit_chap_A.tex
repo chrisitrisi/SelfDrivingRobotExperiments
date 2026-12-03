@@ -4,28 +4,28 @@
 
 Der Anhang dokumentiert die ergänzenden Fertigungs-, Pinbelegungs- und Slicer-Parameter sowie die vollständigen KiCad-Schaltpläne und Montagezeichnungen aus dem Projekt-Repository.
 
-\section{FDM-Druckparameter (Bambu Lab P1S, Revision v10.0)}
+\section{FDM-Druckparameter (Bambu Lab P1S, Revisionen v9 bis v11 Compact)}
 \label{sec:anhang_slicer}
-Tabelle~\ref{tab:slicer_params} fasst das verifizierte Slicer-Profil für den druckfertigen Erstausdruck des monolithischen Chassis (\texttt{3D\_Modellfahrzeug\_SelfdrivingRobotExperiment\_v10\_BambuLab\_P1S\_Ready.stl}, vorgekippt um $+\qty{45}{\degree}$ auf \qtyproduct{250,53 x 250,53}{\milli\meter}) auf dem \emph{Bambu Lab P1S} zusammen.
+Tabelle~\ref{tab:slicer_params} fasst das im Realdruck verifizierte PETG-Profil für das Chassis~v9 (\texttt{Druck\_v9/\allowbreak Tumbler\_\allowbreak Chassis\_\allowbreak v9\_P1S\_\allowbreak PETG-Basic\_\allowbreak v2\_\allowbreak Support.gcode.3mf}, \qty{45}{\degree} diagonal auf dem \qtyproduct{256 x 256}{\milli\meter}-Druckbett) sowie die Zielparameter für die überarbeiteten Revisionen~v10.0 und~v11~Compact (\texttt{v11\_\allowbreak Compact\_\allowbreak Chassis\_\allowbreak NoLiDAR\_\allowbreak WithLineSensor\_\allowbreak BambuLab\_\allowbreak P1S\_Ready.stl}) auf dem \emph{Bambu Lab P1S} zusammen.
 
 \begin{table}[htbp]
 \centering
-\caption{Empfohlene Bambu-Studio-Einstellungen für den First-Try-Druck auf dem Bambu Lab P1S.}
+\caption{Verifizierte und empfohlene Bambu-Studio-Einstellungen für den Bambu Lab P1S.}
 \label{tab:slicer_params}
-\begin{tabular}{@{}p{5.0cm}p{8.8cm}@{}}
+\begin{tabular}{@{}p{4.6cm}p{4.4cm}p{4.6cm}@{}}
 \toprule
-\textbf{Slicer-Parameter} & \textbf{Verifizierter Zielwert} \\
+\textbf{Slicer-Parameter} & \textbf{v9 Realdruck (verifiziert)} & \textbf{v10 / v11 Compact (Ziel)} \\
 \midrule
-Drucker / Düse / Druckplatte & Bambu Lab P1S / \qty{0,40}{\milli\meter} / Textured PEI Plate \\
-Filament / Durchmesser & PETG Basic (oder PLA+) / \qty{1,75}{\milli\meter} (nicht transparent) \\
-Bauteil-Ausrichtung & $+\qty{45}{\degree}$ diagonal (vorgefertigt in \texttt{v10\_BambuLab\_P1S\_Ready.stl}) \\
-Schichthöhe (Layer Height) & \qty{0,20}{\milli\meter} (erste Schicht \qty{0,20}{\milli\meter}) \\
-Wandlinien (Wall Loops) & 4--5 Wandlinien (massiv um alle M2/M3-Schraubendome) \\
-Obere / Untere Schichten & 5 Schichten oben / 5 Schichten unten \\
-Fülldichte \& Füllmuster & \qty{25}{\percent} Gyroid (oder Kubisch) \\
-Stützstruktur (Support) & \textbf{Aus (\qty{0}{\gram} Support)} -- selbsttragende 45°-Fasen \& Teardrops \\
-Brim-Typ & \textbf{Kein Brim (\texttt{No-brim})}, damit \qty{250,5}{\milli\meter} auf \qty{256}{\milli\meter} passen \\
-Materialbedarf / Druckdauer & ca. \qty{274}{\gram} Filament / ca. \qtyrange{5,5}{6,5}{\hour} \\
+Drucker / Düse / Druckplatte & Bambu Lab P1S / \qty{0,40}{\milli\meter} / Textured PEI & Bambu Lab P1S / \qty{0,40}{\milli\meter} / Textured PEI \\
+Filament / Durchmesser & Bambu PETG Basic / \qty{1,75}{\milli\meter} & PETG Basic / \qty{1,75}{\milli\meter} (opak) \\
+Bauteil-Ausrichtung & \qty{45}{\degree} diagonal (\qtyproduct{250,5 x 250,5}{\milli\meter}) & v10: \qty{45}{\degree} diag. / v11: \qty{0}{\degree} gerade (\qty{179,0}{\milli\meter}) \\
+Schichthöhe (erste / weitere) & \qty{0,25}{\milli\meter} / \qty{0,20}{\milli\meter} & \qty{0,20}{\milli\meter} / \qty{0,20}{\milli\meter} \\
+Wandlinien / Deck-/Bodenschichten & 4 Wände / 5 oben, 4 unten & 4--5 Wände / 5 oben, 5 unten \\
+Fülldichte \& Füllmuster & \qty{20}{\percent} Gyroid & \qty{25}{\percent} Gyroid \\
+Temperatur (Düse / Bett) & \qty{255}{\celsius} / \qty{80}{\celsius} (1. Schicht) $\rightarrow$ \qty{75}{\celsius} & \qty{255}{\celsius} / \qty{80}{\celsius} $\rightarrow$ \qty{75}{\celsius} \\
+Stützstruktur (Support) & Nur vom Druckbett (Pods) & \textbf{Aus (\qty{0}{\gram} Support)} \\
+Brim-Typ & Kein Brim (\texttt{No-brim}) & Kein Brim (\texttt{No-brim}) \\
+Materialbedarf / Druckdauer & \qty{174}{\gram} / \qty{5}{\hour}\,\qty{38}{\minute} & v11: ca. \qty{114,5}{\gram} (\qty{92,37}{\centi\meter\cubed}) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -34,18 +34,18 @@ Materialbedarf / Druckdauer & ca. \qty{274}{\gram} Filament / ca. \qtyrange{5,5}
 \label{sec:anhang_repo}
 Alle Quelldateien, CAD-Modelle, Gerber-Fertigungsdaten und Firmware-Quellen liegen im Git-Repository \texttt{SelfDrivingRobotExperiments} in folgenden Branches:
 \begin{itemize}
-  \item \texttt{3D\_Design}: \texttt{3D\_Modellfahrzeug\_SelfdrivingRobotExperiment\_v10\_PrintReady\_Chassis.stl/.step}, \texttt{v10\_BambuLab\_P1S\_Ready.stl}, \texttt{v10\_Switch\_Retainer\_Clip.stl}, \texttt{v3\_DMU\_Assembly.step/.py}.
-  \item \texttt{PCB}: \texttt{PCB/Liniensensor\_Redesign/} (KiCad~9 Projekt, Gerber, \texttt{Stueckliste.csv}, \texttt{ERC.json}, \texttt{DRC.json}) und \texttt{PCB/Tumbler\_Stage1/} (KiCad~10 Signalteil, \texttt{Pinbelegung.csv}, 51 Netzlistenprüfungen).
-  \item \texttt{Main\_code}: ESP-IDF-Projekt (\texttt{main/main.cpp}, \texttt{components/vl53l0x/VL53L0X.cpp/.h}, \texttt{CMakeLists.txt}).
-  \item \texttt{Dokumentation}: Vollständige LaTeX-Quellen dieser Diplomarbeit unter \texttt{02\_Diplomarbeit/2026-2027/LaTeX/}.
+  \item \texttt{3D\_Design}: \texttt{3D\_Design-Modelling/\allowbreak v11\_\allowbreak Compact\_\allowbreak Chassis\_\allowbreak NoLiDAR\_\allowbreak WithLineSensor.\{step,stl\}}, \texttt{\_BambuLab\_\allowbreak P1S\_Ready.stl}, \texttt{\_Preview.png}; Vorgängerstände \texttt{v10\_\allowbreak PrintReady\_\allowbreak Chassis}, \texttt{v10\_\allowbreak Bare\_\allowbreak Chassis\_\allowbreak NoSensors}, \texttt{v10\_\allowbreak Chassis\_\allowbreak NoLiDAR\_\allowbreak WithLineSensor}, \texttt{v10\_\allowbreak Switch\_\allowbreak Retainer\_Clip} sowie Realdruck-Paket \texttt{Druck\_v9/}.
+  \item \texttt{PCB}: \texttt{PCB/\allowbreak Tumbler\_\allowbreak Mainboard/} (Rev.~2.5d, 4-Lagen-FR4, KiCad~10.0.8, \texttt{Fertigung/\allowbreak Gerber\_\allowbreak JLC\_\allowbreak Hauptplatine.zip}, \texttt{BOM\_JLC.csv}, \texttt{CPL\_JLC.csv}, \texttt{BOM\_JLC\_\allowbreak 2S\_beidseitig.csv}, \texttt{Selbst\_\allowbreak bestuecken.csv}, \texttt{Pinbelegung.csv}) sowie \texttt{PCB/\allowbreak Liniensensor\_\allowbreak Redesign/} (Schaltung~R2 / Layout~R3.1, KiCad~10.0.8, \texttt{Stueckliste.csv}, \texttt{Pruefung.txt}, \texttt{Fertigung/\allowbreak Gerber\_\allowbreak JLC\_\allowbreak Liniensensor.zip}).
+  \item \texttt{Main\_code} \& \texttt{code}: ESP-IDF-ToF-Prüfstand (\texttt{main/main.cpp}, \texttt{components/vl53l0x/}), Fahr-/Regelungstest \texttt{esp-drive-test/} (\texttt{RtEnvHL}, \texttt{GyroFahrten\_main.cpp}) sowie Python-Visualisierung \texttt{parksensor/\allowbreak parksensor\_anzeige.py}.
+  \item \texttt{Dokumentation}: Vollständige LaTeX-Quellen dieser Diplomarbeit unter \texttt{Dokumentation/\allowbreak 02\_Diplomarbeit/\allowbreak 2026-2027/\allowbreak LaTeX/}.
 \end{itemize}
 
-\section{ESP32-S3 Master-Pinbelegung (Stufe 1 + Sensorik)}
+\section{ESP32-S3 Master-Pinbelegung (Tumbler\_Mainboard Rev.~2.5d)}
 \label{sec:anhang_pinout}
-Tabelle~\ref{tab:master_pinout} fasst die abgestimmte Signalzuordnung am \emph{ESP32-S3-WROOM-1} aus \texttt{Tumbler\_Stage1} und dem \texttt{Main\_code}-Prüfstand zusammen.
+Tabelle~\ref{tab:master_pinout} fasst die Signalzuordnung am \emph{ESP32-S3-WROOM-1-N8} (\texttt{U3}) der Hauptplatine \texttt{Tumbler\_Mainboard} Rev.~2.5d (\texttt{Pinbelegung.csv} und Schaltplan) zusammen. Der frühe \texttt{Main\_code}-Prüfstand nutzte noch einen separaten ESP32 mit direkter \gls{xshut}-Ansteuerung (\texttt{GPIO21/22} und \texttt{27, 26, 25, 33}).
 
-\begin{longtable}{@{}p{2.2cm}p{2.6cm}p{3.4cm}p{5.6cm}@{}}
-\caption{Master-Pinout des ESP32-S3-WROOM-1 für Hauptplatine Stufe~1 und Sensorik.}
+\begin{longtable}{@{}p{2.3cm}p{2.8cm}p{3.4cm}p{5.3cm}@{}}
+\caption{Master-Pinout des ESP32-S3-WROOM-1-N8 auf dem Tumbler\_Mainboard Rev.~2.5d.}
 \label{tab:master_pinout} \\
 \toprule
 \textbf{GPIO} & \textbf{Netzname} & \textbf{Peripherie / Funktion} & \textbf{Stecker / Bemerkung} \\
@@ -57,27 +57,29 @@ Tabelle~\ref{tab:master_pinout} fasst die abgestimmte Signalzuordnung am \emph{E
 \endhead
 \bottomrule
 \endfoot
-\texttt{GPIO4} & \texttt{LS1} & \texttt{ADC1\_CH3} & \texttt{J2.5} über \qty{100}{\ohm} (\texttt{R3}) \\
-\texttt{GPIO5} & \texttt{LS2} & \texttt{ADC1\_CH4} & \texttt{J2.6} über \qty{100}{\ohm} (\texttt{R4}) \\
-\texttt{GPIO6} & \texttt{LS3} & \texttt{ADC1\_CH5} & \texttt{J2.7} über \qty{100}{\ohm} (\texttt{R29}) \\
-\texttt{GPIO7} & \texttt{LS4} & \texttt{ADC1\_CH6} & \texttt{J2.8} über \qty{100}{\ohm} (\texttt{R30}) \\
-\texttt{GPIO9} & \texttt{LS5} & \texttt{ADC1\_CH8} & \texttt{J2.9} über \qty{100}{\ohm} (\texttt{R31}) \\
-\texttt{GPIO10} & \texttt{LS6} & \texttt{ADC1\_CH9} & \texttt{J2.10} über \qty{100}{\ohm} (\texttt{R32}) \\
-\texttt{GPIO15} & \texttt{BTN} & Benutzertaster & Aktiv-Low mit Pull-up \\
-\texttt{GPIO16} & \texttt{ECHO} & Reserve / Echo & Verlegt von GPIO10 \\
-\texttt{GPIO19/20} & \texttt{USB\_DN/DP} & Native USB-C & Über \qty{22}{\ohm} (\texttt{R33}, \texttt{R34}) \\
-\texttt{I2C\_SDA/SCL} & \texttt{I2C\_BUS} & \texttt{I2C\_NUM\_0} (\qty{100}{\kilo\hertz}) & 8$\times$ VL53L0X (\texttt{0x30}--\texttt{0x37}) + LSM6DSV \\
-\texttt{XSHUT\_1..8} & \texttt{XSHUT} & 8$\times$ GPIO (Hi-Z/LOW) & Sequenzielle Adressvergabe (Prüfstand: 27, 26, 25, 33) \\
-\texttt{MOT\_A/B} & \texttt{AIN1/2, BIN1/2} & 4$\times$ \qty{20}{\kilo\hertz} PWM & H-Brücken \texttt{U6}, \texttt{U7} (\emph{TB67H450FNG}) \\
-\texttt{ENC\_A/B} & \texttt{ENCA/ENCB} & 4$\times$ PCNT-Eingang & Quadratur-Encoder links/rechts \\
+\texttt{GPIO3} & \texttt{BAT\_ADC} & Akkuspannungsmessung & Spannungsteiler an \texttt{VBAT\_SW} \\
+\texttt{GPIO4} & \texttt{LS1} & \texttt{ADC1\_CH3} & \texttt{J2.5} (Liniensensor Kanal~1) \\
+\texttt{GPIO5} & \texttt{LS2} & \texttt{ADC1\_CH4} & \texttt{J2.6} (Liniensensor Kanal~2) \\
+\texttt{GPIO6} & \texttt{LS3} & \texttt{ADC1\_CH5} & \texttt{J2.7} (Liniensensor Kanal~3) \\
+\texttt{GPIO7} & \texttt{LS4} & \texttt{ADC1\_CH6} & \texttt{J2.8} (Liniensensor Kanal~4) \\
+\texttt{GPIO9} & \texttt{LS5} & \texttt{ADC1\_CH8} & \texttt{J2.9} (Liniensensor Kanal~5) \\
+\texttt{GPIO10} & \texttt{LS6} & \texttt{ADC1\_CH9} & \texttt{J2.10} (Liniensensor Kanal~6) \\
+\texttt{GPIO12} & \texttt{IMU\_INT1} & Interrupt \emph{ICM-42670-P} & \texttt{U5} (I\textsuperscript{2}C-Adresse \texttt{0x68}) \\
+\texttt{GPIO13/14} & \texttt{I2C\_SDA/SCL} & \texttt{I2C\_NUM\_0} (\qty{2,2}{\kilo\ohm} Pull-ups) & \texttt{U15} (\emph{TCA9548APWR}, \texttt{0x70}) + \texttt{U5} \\
+\texttt{GPIO19/20} & \texttt{USB\_DN/DP} & Native USB-C & Über \texttt{U4} (\emph{USBLC6-2SC6}) \& \texttt{U10} \\
+\texttt{GPIO37} & \texttt{MUX\_RSTn} & Reset I\textsuperscript{2}C-Multiplexer & Steuert \texttt{U15} für \texttt{J8}--\texttt{J15} \\
+\texttt{GPIO43/44} & \texttt{UART0\_TX/RX} & Debug / Flash-UART & Stiftleiste \texttt{J3} \\
+\texttt{MOT\_A/B} & \texttt{AIN1/2, BIN1/2} & \qty{20}{\kilo\hertz} PWM + Richtung & Dual-H-Brücke \texttt{U6} (\emph{TB6612FNG}) \\
+\texttt{ENC\_A/B} & \texttt{ENCA/ENCB} & PCNT-Eingänge (\qty{3,3}{\volt}) & Über Pegelwandler \texttt{U7}/\texttt{U18} \\
+\texttt{RGB\_DATA} & \texttt{DIN} & \qty{5}{\volt}-Datenleitung LEDs & \texttt{U13} (\emph{SN74AHCT1G125}) $\rightarrow$ \texttt{D6}--\texttt{D13} \\
 \end{longtable}
 
-\section{Einzelbauteil-Stückliste Liniensensor-Platine (Layout R2)}
+\section{Stücklisten (Liniensensor R3.1 und Handbestückung Rev.~2.5d)}
 \label{sec:anhang_ls_bom}
-Tabelle~\ref{tab:ls_bom_detail} dokumentiert alle 37 bestückten elektronischen Bauteile der Liniensensor-Platine aus \texttt{PCB/Liniensensor\_Redesign/Stueckliste.csv} inklusive exakter Hersteller-Bestellnummern (MPN).
+Tabelle~\ref{tab:ls_bom_detail} dokumentiert alle 37 bestückten elektronischen Bauteile der Liniensensor-Platine aus \texttt{PCB/Liniensensor\_Redesign/Stueckliste.csv} (Schaltung~R2 / Layout~R3.1 inklusive SOT-89-Pinout-Korrektur \texttt{BCX56\_ECB}). Tabelle~\ref{tab:main_hand_bom} listet ergänzend die bei einseitiger JLCPCB-Top-Bestückung (\texttt{3S}-Standard) manuell nachzubestückenden Bauteile des \texttt{Tumbler\_Mainboard} Rev.~2.5d (\texttt{Selbst\_bestuecken.csv}).
 
 \begin{longtable}{@{}p{2.3cm}p{2.2cm}p{2.0cm}p{4.3cm}p{3.0cm}@{}}
-\caption{Vollständige elektronische Stückliste (BOM) der Liniensensor-Platine R2.}
+\caption{Vollständige elektronische Stückliste (BOM) der Liniensensor-Platine R2/R3.1.}
 \label{tab:ls_bom_detail} \\
 \toprule
 \textbf{Referenz} & \textbf{Wert} & \textbf{Gehäuse} & \textbf{Hersteller / MPN} & \textbf{Nennwert} \\
@@ -93,18 +95,37 @@ Tabelle~\ref{tab:ls_bom_detail} dokumentiert alle 37 bestückten elektronischen 
 \texttt{C2, C4} & \qty{10}{\micro\farad} & 1206 & TDK \texttt{C3216X7R1E106K160AB} & X7R, \qty{10}{\percent}, \qty{25}{\volt} \\
 \texttt{C5--C10} & \qty{10}{\nano\farad} & 0805 & KEMET \texttt{C0805C103K5RACTU} & X7R, \qty{10}{\percent}, \qty{50}{\volt} \\
 \texttt{J2} & 10-pol. GH & SMD horiz. & JST \texttt{SM10B-GHS-TB(LF)(SN)} & \qty{1,25}{\milli\meter}, \qty{1}{\ampere}, \qty{50}{\volt} \\
-\texttt{Q1, Q2} & \texttt{BC817-40} & SOT-23 & Nexperia \texttt{BC817-40,215} & \qty{45}{\volt}, \qty{500}{\milli\ampere}, \qty{250}{\milli\watt} \\
+\texttt{Q1, Q2} & \texttt{BCX56-16} & SOT-89-3 & Diodes \texttt{BCX5616QTA} & \qty{80}{\volt}, \qty{1}{\ampere} (Pin 1=E, 2=C, 3=B) \\
 \texttt{R1, R9} & \qty{47}{\ohm} & 0805 & Vishay \texttt{CRCW080547R0FKEA} & \qty{1}{\percent}, \qty{0,125}{\watt} \\
-\texttt{R2, R3, R7, R8} & \qty{1}{\kilo\ohm} & 0805 & Vishay \texttt{CRCW08051K00FKEA} & \qty{1}{\percent}, \qty{0,125}{\watt} \\
+\texttt{R2, R3, R7, R8} & \qty{470}{\ohm} & 0805 & Vishay \texttt{CRCW0805470RFKEA} & \qty{1}{\percent}, \qty{0,125}{\watt} \\
 \texttt{R4--R6, R10--R12} & \qty{10}{\kilo\ohm} & 0805 & Vishay \texttt{CRCW080510K0FKEA} & \qty{1}{\percent}, \qty{0,125}{\watt} \\
 \texttt{R13--R18} & \qty{47}{\kilo\ohm} & 0805 & Vishay \texttt{CRCW080547K0FKEA} & \qty{1}{\percent}, \qty{0,125}{\watt} \\
 \texttt{U1--U6} & \texttt{CNY70} & THT & Vishay \texttt{CNY70} & $I_F \approx \qty{20}{\milli\ampere}$ (max. 50) \\
 \end{longtable}
 
-\section{Schaltplan und Montagezeichnung der Liniensensor-Platine (R2)}
-\label{sec:anhang_schaltplaene}
-Auf den folgenden Seiten sind der geprüfte Gesamtschaltplan der Liniensensor-Platine (\texttt{Liniensensor.pdf}), die zugehörige mechanische Montage- und Layoutzeichnung (\texttt{Montage\_und\_Layout.pdf}) sowie der Übersichtsschaltplan der Hauptplatine (\texttt{Schaltplan\_Platine.pdf}) in voller Vektorauflösung eingebunden.
+\begin{table}[htbp]
+\centering
+\caption{Manuell nachzubestückende Bauteile des Tumbler\_Mainboard Rev.~2.5d bei einseitiger Top-PCBA (\texttt{Selbst\_bestuecken.csv}).}
+\label{tab:main_hand_bom}
+\begin{tabular}{@{}p{2.3cm}p{3.0cm}p{2.4cm}p{1.6cm}p{4.3cm}@{}}
+\toprule
+\textbf{Referenz} & \textbf{Wert} & \textbf{Bauform} & \textbf{Seite} & \textbf{Bestückungshinweis} \\
+\midrule
+\texttt{J1} & JST-XH 2-pol. & THT & Top & Akkuanschluss (1=+, 2=$-$) \\
+\texttt{J3, J5} & Stiftleisten 2$\times$8 / 1$\times$4 & THT (\qty{2,54}{\milli\meter}) & Top & Debug-UART / Erweiterung \\
+\texttt{SW4} & \texttt{JS202011CQN} & THT DPDT & Top & Haupt-/Fahrschalter \\
+\texttt{C30} & \qty{47}{\nano\farad} (\qty{25}{\volt} X7R) & 0603 & Bottom & Immer bestücken (2S \& 3S) \\
+\texttt{R90, R91} & \qty{76,8}{\kilo\ohm} / \qty{95,3}{\kilo\ohm} & 0603 (\qty{1}{\percent}) & Bottom & Immer bestücken (2S \& 3S) \\
+\texttt{R87--R89, R92} & \qty{0}{\ohm} Brücken & 0603 / 1206 & Bottom & Nur 2S-Variante (bei 3S DNP) \\
+\texttt{D14} & \texttt{SMBJ8.5A} & SMB & Bottom & Nur 2S-Variante (bei 3S DNP) \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\includepdf[pages=-,scale=0.86,pagecommand={\thispagestyle{headings}}]{figures/pcb_ls_schaltplan.pdf}
+\section{Schaltpläne und Montagezeichnung}
+\label{sec:anhang_schaltplaene}
+Auf den folgenden Seiten sind der geprüfte Gesamtschaltplan der Liniensensor-Platine (Layout~R3.1), die zugehörige mechanische Montage- und Layoutzeichnung sowie der Gesamtschaltplan der Hauptplatine (\texttt{Tumbler\_Mainboard} Rev.~2.5d) in voller Vektorauflösung eingebunden.
+
+\includepdf[pages=-,scale=0.86,pagecommand={\thispagestyle{headings}}]{figures/pcb_ls_r3_schaltplan.pdf}
 \includepdf[pages=-,scale=0.86,pagecommand={\thispagestyle{headings}}]{figures/pcb_ls_montage.pdf}
-\includepdf[pages=-,scale=0.86,pagecommand={\thispagestyle{headings}}]{figures/pcb_main_schaltplan.pdf}
+\includepdf[pages=-,scale=0.86,pagecommand={\thispagestyle{headings}}]{figures/pcb_main_rev25d_schaltplan.pdf}

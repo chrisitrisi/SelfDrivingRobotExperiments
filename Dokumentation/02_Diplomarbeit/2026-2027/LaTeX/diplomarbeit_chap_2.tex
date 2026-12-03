@@ -19,30 +19,30 @@ Der \emph{Tumbler~v3.0} ist als autarkes, eingebettetes Mechatroniksystem konzip
   arrow/.style={->, >=stealth, thick},
   biarrow/.style={<->, >=stealth, thick}
 ]
-  \node[power] (batt) {2S Li-Ion Akku\\\qtyrange{6,4}{8,4}{\volt} + Schalter};
-  \node[power, right=1.5cm of batt] (reg) {Spannungswandler\\Buck \qty{5}{\volt} / LDO \qty{3,3}{\volt}};
-  \node[mcu, below=1.3cm of reg] (esp) {ESP32-S3-WROOM-1\\Dual-Core \qty{240}{\mega\hertz}\\FreeRTOS / ESP-IDF};
-  \node[block, left=1.5cm of esp] (lidar) {8$\times$ VL53L0/1XV2\\I\textsuperscript{2}C + 8$\times$ XSHUT\\(\texttt{0x30}--\texttt{0x37})};
-  \node[block, below left=1.2cm and 0.6cm of esp] (line) {6$\times$ CNY70\\Liniensensor-PCB\\(ADC1\_CH3--CH9)};
-  \node[block, below right=1.2cm and 0.6cm of esp] (imu) {6-Achsen IMU\\LSM6DSV\\(I\textsuperscript{2}C / Gyro+Acc)};
-  \node[act, right=1.5cm of esp] (drv) {2$\times$ H-Brücke\\TB67H450FNG\\(\qty{20}{\kilo\hertz} PWM)};
-  \node[act, below=1.2cm of drv] (mot) {2$\times$ GA37-520\\DC-Motoren +\\Quadratur-Encoder};
+  \node[power] (batt) {2S/3S Li-Ion Akku\\(3S Std. / 2S Jumper)\\+ Schutz (\texttt{LTC4365})};
+  \node[power, right=1.5cm of batt] (reg) {Buck-Wandler\\AP63205 (\qty{5}{\volt}) /\\AP63200 (\qty{3,31}{\volt})};
+  \node[mcu, below=1.3cm of reg] (esp) {ESP32-S3-WROOM-1-N8\\Dual-Core \qty{240}{\mega\hertz}\\FreeRTOS / ESP-IDF};
+  \node[block, left=1.5cm of esp] (lidar) {8$\times$ VL53L0X\\I\textsuperscript{2}C-Mux TCA9548APWR\\(\texttt{0x70}, \texttt{GPIO37})};
+  \node[block, below left=1.2cm and 0.6cm of esp] (line) {6$\times$ CNY70\\Liniensensor R3.1\\(ADC1\_CH3--CH9)};
+  \node[block, below right=1.2cm and 0.6cm of esp] (imu) {6-Achsen IMU\\ICM-42670-P\\(I\textsuperscript{2}C \texttt{0x68}, \texttt{GPIO12})};
+  \node[act, right=1.5cm of esp] (drv) {Dual H-Brücke\\TB6612FNG\\(\qty{20}{\kilo\hertz} PWM)};
+  \node[act, below=1.2cm of drv] (mot) {2$\times$ GA37-520\\DC-Motoren +\\Encoder (\texttt{U7}/\texttt{U18})};
 
   \draw[arrow, orange!70!black] (batt) -- node[above, font=\scriptsize] {\texttt{VBAT\_SW}} (reg);
-  \draw[arrow, orange!70!black] (batt.south) |- ++(0,-0.45) -| node[near start, above, font=\scriptsize] {Leistung \qty{7,4}{\volt}} (drv.north);
-  \draw[arrow, orange!70!black] (reg) -- node[right, font=\scriptsize] {\qty{3,3}{\volt}} (esp);
-  \draw[biarrow, blue!60!black] (lidar) -- node[above, font=\scriptsize] {I\textsuperscript{2}C / XSHUT} (esp);
+  \draw[arrow, orange!70!black] (batt.south) |- ++(0,-0.45) -| node[near start, above, font=\scriptsize] {Leistung \texttt{VMOT}} (drv.north);
+  \draw[arrow, orange!70!black] (reg) -- node[right, font=\scriptsize] {\qty{3,31}{\volt}} (esp);
+  \draw[biarrow, blue!60!black] (lidar) -- node[above, font=\scriptsize] {I\textsuperscript{2}C / Mux} (esp);
   \draw[arrow, blue!60!black] (line) -- node[left, font=\scriptsize] {6$\times$ Analog} (esp);
-  \draw[biarrow, blue!60!black] (imu) -- node[right, font=\scriptsize] {I\textsuperscript{2}C} (esp);
+  \draw[biarrow, blue!60!black] (imu) -- node[right, font=\scriptsize] {I\textsuperscript{2}C / INT1} (esp);
   \draw[arrow] (esp) -- node[above, font=\scriptsize] {PWM / DIR} (drv);
   \draw[arrow] (drv) -- node[right, font=\scriptsize] {Motor A/B} (mot);
   \draw[arrow, dashed] (mot.west) -- ++(-0.5,0) |- node[near end, below, font=\scriptsize] {Enc A/B} (esp.east);
 \end{tikzpicture}
-\caption{Gesamtsystem-Blockschaltbild des Tumbler~v3.0 mit Energie-, Signal- und Leistungspfaden.}
+\caption{Gesamtsystem-Blockschaltbild des Tumbler~v3.0 (\emph{Tumbler\_Mainboard} Rev.~2.5d) mit Energie-, Signal- und Leistungspfaden.}
 \label{fig:blockschaltbild}
 \end{figure}
 
-Das Spannungskonzept trennt bewusst die stark schwankende, impulsbelastete Akkuschiene \texttt{VBAT\_SW} (\qtyrange{6,4}{8,4}{\volt}) von der geregelten \qty{3,3}{\volt}-Logikversorgung. Die beiden Motortreiber sowie die beiden diskreten IR-LED-Stromsenken der Liniensensor-Platine beziehen ihre Energie direkt aus \texttt{VBAT\_SW}, sodass die hohen Anlaufströme der Getriebemotoren den \qty{3,3}{\volt}-Logikregler nicht unnötig thermisch belasten. Die digitale Auswertung sämtlicher Sensordaten und die Berechnung der Stellgrößen übernimmt der zweikernige \emph{ESP32-S3-WROOM-1} \cite{EspressifESP32S3}.
+Das Spannungskonzept trennt bewusst die stark schwankende, impulsbelastete Akkuschiene \texttt{VBAT\_SW} (3S-Standardauslegung bis \qty{12,6}{\volt} bzw. \qtyrange{6,4}{8,4}{\volt} im 2S-Betrieb über 0-Ohm-Lötbrücken) von der geregelten \qty{3,31}{\volt}-Logikversorgung. Die Motorbrücke \emph{TB6612FNG} sowie die beiden diskreten IR-LED-Stromsenken der Liniensensor-Platine (\emph{Liniensensor\_Redesign} R2 / Layout~R3.1) beziehen ihre Energie direkt aus der geschalteten Batterieschiene, sodass die hohen Anlaufströme der Getriebemotoren die Logikregler nicht unnötig thermisch belasten. Die digitale Auswertung sämtlicher Sensordaten und die Berechnung der Stellgrößen übernimmt der zweikernige \emph{ESP32-S3-WROOM-1-N8} \cite{EspressifESP32S3}. Mechanisch unterstützt die Elektronikplattform zwei Aufbauvarianten: das 8-fach-LiDAR-Parkfahrzeug (\emph{v10.0}) sowie nach Begutachtung durch Prof.~Kummer das kompakte Linien- und Labyrinthfahrzeug (\texttt{v11\_Compact\_Chassis\_NoLiDAR\_WithLineSensor}, \qty{179,0}{\milli\meter} Länge).
 
 \section{Optische Distanzmessung nach dem Time-of-Flight-Prinzip}
 \label{sec:tof_grundlagen}
@@ -88,7 +88,7 @@ Ein wesentlicher konstruktiver Punkt bei \gls{tof}-Sensoren ist das sogenannte \
 
 \section{Der I\textsuperscript{2}C-Datenbus und Pull-up-Dimensionierung}
 \label{sec:i2c_grundlagen}
-Alle acht \emph{VL53L0/1XV2}-Distanzsensoren sowie die \gls{imu} (\emph{LSM6DSV}) kommunizieren über den synchronen seriellen Zweidrahtbus \gls{i2c} (Leitungen \texttt{SDA} für Daten und \texttt{SCL} für den Takt) \cite{NXP_UM10204}. Beide Leitungen arbeiten als \emph{Open-Drain}-Ausgänge: Kein Busteilnehmer treibt die Leitung aktiv auf High-Pegel; stattdessen ziehen externe Pull-up-Widerstände $R_p$ die Leitungen auf die Betriebsspannung $V_{DD} = \qty{3,3}{\volt}$, während aktive Sender die Leitung über einen internen MOSFET gezielt gegen Masse (\texttt{GND}) schalten.
+Alle acht \emph{VL53L0X}-Distanzsensoren sowie die \gls{imu} (\emph{ICM-42670-P}, Adresse \texttt{0x68}) kommunizieren über den synchronen seriellen Zweidrahtbus \gls{i2c} (Leitungen \texttt{SDA} auf \texttt{GPIO13} und \texttt{SCL} auf \texttt{GPIO14}) \cite{NXP_UM10204}. Auf der Hauptplatine \emph{Tumbler\_Mainboard} Rev.~2.5d werden die acht LiDAR-Kanäle elektrisch über den 8-Kanal-I\textsuperscript{2}C-Multiplexer \emph{TCA9548APWR} (\texttt{0x70}, \texttt{MUX\_RSTn} auf \texttt{GPIO37}, \qty{2,2}{\kilo\ohm} Pull-ups nach \qty{3,3}{\volt}) entkoppelt, sodass alle Sensoren unter derselben Standardadresse \texttt{0x29} betrieben werden können. Beide Busleitungen arbeiten als \emph{Open-Drain}-Ausgänge: Kein Busteilnehmer treibt die Leitung aktiv auf High-Pegel; stattdessen ziehen externe Pull-up-Widerstände $R_p$ die Leitungen auf die Betriebsspannung $V_{DD} = \qty{3,3}{\volt}$, während aktive Sender die Leitung über einen internen MOSFET gezielt gegen Masse (\texttt{GND}) schalten.
 
 \subsection{Dimensionierung der Pull-up-Widerstände}
 Bei neun Busteilnehmern (8× LiDAR + 1× IMU) und Kabelwegen von jeweils \qtyrange{10}{25}{\centi\meter} summiert sich die gesamte Buskapazität $C_b$ (Leiterbahn-, Kabel- und Pin-Kapazitäten) leicht auf $C_b \approx \qtyrange{120}{180}{\pico\farad}$. Nach der NXP-Spezifikation UM10204 \cite{NXP_UM10204} ist der zulässige Bereich für $R_p$ durch zwei Grenzen bestimmt:
@@ -133,7 +133,7 @@ Das Verhältnis zwischen dem Kollektorstrom $I_C$ und dem Dioden-Vorwärtsstrom 
 
 \section{Inertiale Messtechnik (6-Achsen-IMU)}
 \label{sec:imu_grundlagen}
-Während die Rad-Encoder den zurückgelegten Weg messen, entstehen bei Kurvenfahrten und insbesondere beim engen Einparken durch Radschlupf systematische Winkelfehler in der reinen Odometrie. Zur Stützung des Gierwinkels (\emph{Yaw}, $\theta$) sieht die Hauptplatine eine 6-Achsen-\gls{imu} (\emph{LSM6DSV}) vor \cite{ST_LSM6DSV}.
+Während die Rad-Encoder den zurückgelegten Weg messen, entstehen bei Kurvenfahrten und insbesondere beim engen Einparken durch Radschlupf systematische Winkelfehler in der reinen Odometrie. Zur Stützung des Gierwinkels (\emph{Yaw}, $\theta$) integriert die Hauptplatine \emph{Tumbler\_Mainboard} Rev.~2.5d eine 6-Achsen-\gls{imu} vom Typ \emph{ICM-42670-P} (\texttt{U5}, I\textsuperscript{2}C-Adresse \texttt{0x68}, Interrupt \texttt{INT1} auf \texttt{GPIO12}).
 
 Der integrierte MEMS-Drehratensensor misst die Winkelgeschwindigkeit $\omega_z(t)$ um die Hochachse des Fahrzeugs. Durch zeitdiskrete Integration mit der Abtastzeit $T_s$ lässt sich die relative Winkeländerung bestimmen:
 \begin{equation}
@@ -152,7 +152,7 @@ Ein permanenterregter Gleichstrommotor lässt sich im Ankerkreis als Reihenschal
   U_A(t) = R_A \cdot i_A(t) + L_A \cdot \frac{\mathrm{d}i_A(t)}{\mathrm{d}t} + k_E \cdot \omega(t)
   \label{eq:dc_motor}
 \end{equation}
-Zur verlustarmen Drehzahl- und Drehrichtungssteuerung werden zwei Vollbrücken-Treiber-ICs (\emph{Toshiba TB67H450FNG}, bis \qty{3,5}{\ampere} Spitzenstrom) eingesetzt \cite{Toshiba_TB67H450}. Durch \gls{pwm} mit dem Tastgrad $D = t_{\mathrm{on}} / T_{\mathrm{PWM}} \in [0, 1]$ entsteht im zeitlichen Mittel die effektive Ankerspannung $\bar{U}_A = D \cdot U_{\mathrm{Bat}}$.
+Zur verlustarmen Drehzahl- und Drehrichtungssteuerung der beiden Antriebsmotoren wird auf der Hauptplatine der integrierte Zweikanal-Vollbrücken-Treiber \emph{Toshiba TB6612FNG} (\texttt{U6}) eingesetzt. Für die sichere Pegelanpassung der \qty{5}{\volt}-Encoder- und Echosignale auf den \qty{3,3}{\volt}-Logikpegel des ESP32-S3 sorgen die Bausteine \emph{SN74LVC2G14DBV} (\texttt{U7}) und \emph{SN74LVC244APWR} (\texttt{U18}). Durch \gls{pwm} mit dem Tastgrad $D = t_{\mathrm{on}} / T_{\mathrm{PWM}} \in [0, 1]$ entsteht im zeitlichen Mittel die effektive Ankerspannung $\bar{U}_A = D \cdot U_{\mathrm{Bat}}$.
 
 Die Wahl der PWM-Frequenz $f_{\mathrm{PWM}}$ ist ein Kompromiss zwischen Schaltverlusten in der H-Brücke und der Stromwelligkeit $\Delta i_A$ in der Motorinduktivität sowie der akustischen Geräuschentwicklung. Mit $f_{\mathrm{PWM}} = \qty{20}{\kilo\hertz}$ liegt die Schaltfrequenz knapp oberhalb der menschlichen Hörgrenze (kein störendes Motorpfeifen) und die Periodendauer $T_{\mathrm{PWM}} = \qty{50}{\micro\second}$ ist deutlich kleiner als die elektrische Zeitkonstante $\tau_{\mathrm{el}} = L_A / R_A$ des Motors, sodass sich ein gut geglätteter Ankerstrom einstellt.
 
@@ -173,11 +173,11 @@ Diese Kinematik ermöglicht im Gegensatz zu einer Ackermann-Lenkung sogar das Dr
 
 \section{Energieversorgung und Wirkungsgradbetrachtung}
 \label{sec:energie_grundlagen}
-Als Energiespeicher dient ein 2S-Li-Ion-Akkupack (zwei 18650-Zellen in Serie). Seine Klemmenspannung liegt zwischen \qty{8,4}{\volt} (voll geladen) und \qty{6,4}{\volt} (Entladeschlussgrenze bei \qty{3,2}{\volt} pro Zelle; Nennspannung \qty{7,4}{\volt}).
+Als Energiespeicher dient wahlweise ein 3S-Li-Ion-Akkupack (Standardbestückung der Hauptplatine, \qtyrange{9,6}{12,6}{\volt}, Nennspannung \qty{11,1}{\volt}) oder ein 2S-Li-Ion-Akkupack (zwei 18650-Zellen in Serie, Klemmenspannung \qty{8,4}{\volt} voll geladen bis \qty{6,4}{\volt} Entladeschlussgrenze, Nennspannung \qty{7,4}{\volt}), konfigurierbar über 0-Ohm-Lötbrücken auf der Platinenunterseite.
 
-Würde die \qty{3,3}{\volt}-Versorgung des ESP32-S3 (Spitzenstrom bei WLAN/Aktivbetrieb ca. \qty{350}{\milli\ampere}) plus aller acht LiDAR-Sensoren ($8 \times \qty{20}{\milli\ampere} = \qty{160}{\milli\ampere}$) direkt über einen einfachen Linearregler aus \qty{8,4}{\volt} erzeugt, entstünde eine thermische Verlustleistung von:
+Würde die \qty{3,3}{\volt}-Versorgung des ESP32-S3 (Spitzenstrom bei WLAN/Aktivbetrieb ca. \qty{350}{\milli\ampere}) plus aller acht LiDAR-Sensoren ($8 \times \qty{20}{\milli\ampere} = \qty{160}{\milli\ampere}$) direkt über einen einfachen Linearregler aus \qty{8,4}{\volt} (bzw. \qty{12,6}{\volt} bei 3S) erzeugt, entstünde bereits im 2S-Fall eine thermische Verlustleistung von:
 \begin{equation}
   P_{V,\mathrm{Lin}} = (U_{\mathrm{in}} - U_{\mathrm{out}}) \cdot I_{\mathrm{Logik}} = (\qty{8,4}{\volt} - \qty{3,3}{\volt}) \cdot \qty{0,51}{\ampere} = \qty{2,60}{\watt}
   \label{eq:verlust_lin}
 \end{equation}
-Ein ungekühltes SOT-223-Gehäuse (z.\,B. AMS1117) würde dabei überhitzen und abschalten. Deshalb wird in der zweistufigen Versorgungsarchitektur ein synchroner Abwärtswandler (\emph{Buck Converter}, z.\,B. \emph{AP63203} \cite{Diodes_AP63203}) mit einem typischen Wirkungsgrad von $\eta \approx \qty{90}{\percent}$ eingesetzt, der die Verlustleistung auf unter \qty{0,2}{\watt} reduziert und gleichzeitig die nutzbare Akkulaufzeit deutlich verlängert.
+Ein ungekühltes SOT-223-Gehäuse (z.\,B. AMS1117) würde dabei überhitzen und abschalten. Deshalb kommen auf \emph{Tumbler\_Mainboard} Rev.~2.5d zwei synchrone Abwärtswandler (\emph{Buck Converter}) von Diodes Incorporated zum Einsatz: \emph{AP63205WU} (\texttt{U1}) für die \qty{5}{\volt}-Schiene sowie \emph{AP63200WU-7} (\texttt{U2}) für die \qty{3,31}{\volt}-Logikversorgung \cite{Diodes_AP63203}. Mit einem typischen Wirkungsgrad von $\eta \approx \qty{90}{\percent}$ sinkt die Verlustleistung auf unter \qty{0,2}{\watt}, während die nutzbare Akkulaufzeit deutlich steigt.

@@ -2,79 +2,82 @@
 \chapter{Inbetriebnahme, Systemvalidierung und Fazit}
 \label{chap:validierung}
 
-Eine systematische Verifikation trennt im HTL-Labor klar zwischen den bereits digital und schaltungstechnisch nachgewiesenen Eigenschaften (CAD-/DMU-Audit, ERC/DRC, Netzlisten- und Software-Checks) und den abschließenden realen Messungen am vollständig gedruckten und bestückten Fahrzeug. Alle noch offenen Labormesswerte und Hardwarefotos sind in diesem Kapitel gezielt als Arbeitsaufgaben (\texttt{[TODO]}) markiert, sodass keine Messergebnisse vorweggenommen werden.
+Eine systematische Verifikation trennt im HTL-Labor klar zwischen den bereits digital, fertigungstechnisch und am Prüfstand nachgewiesenen Ergebnissen (CAD-/DMU-Audit, KiCad-ERC/DRC, erster realer PETG-Druck von Chassis~v9, ESP-IDF-Sensor- und Antriebsprototyp) und den abschließenden realen Fahr-, Akku- und Regelungsmessungen am vollständig bestückten Gesamtfahrzeug. Alle noch ausstehenden Labor- und Streckentests sind im Quelltext als \texttt{\% TODO [Team]: ...} sowie in Tabelle~\ref{tab:messwerte_labor} eindeutig gekennzeichnet, sodass keine Messergebnisse vorweggenommen werden.
 
 % ==============================================================================
-\section{Automatisierte digitale Verifikation (CAD, DMU \& ECAD)}
+\section{Abgeschlossene Verifikation (CAD, ECAD, 3D-Druck \& Prototyp)}
 \label{sec:digital_audit}
 % ==============================================================================
-Vor der physischen Fertigung der Leiterplatten und des 3D-Chassis wurden sämtliche Entwürfe automatisierten Prüfungen unterzogen. Tabelle~\ref{tab:audit_matrix} dokumentiert die erreichten Prüfwerte der finalen Stände (\emph{Chassis~v10.0 Print-Ready}, \emph{Liniensensor R2} und \emph{Hauptplatine Stufe~1}).
+Vor der Bestückung der finalen Leiterplatten wurden sämtliche Entwürfe automatisierten Prüfungen unterzogen. Tabelle~\ref{tab:audit_matrix} dokumentiert die erreichten Prüfwerte der aktuellen Stände (\emph{Chassis~v10} und \emph{v11~Compact}, \emph{Liniensensor R3.1} sowie \emph{Tumbler\_Mainboard Rev.~2.5d}).
 
 \begin{table}[htbp]
 \centering
-\caption{Ergebnisse der automatisierten CAD-, DfAM- und ECAD-Prüfungen vor der Fertigung.}
+\caption{Ergebnisse der abgeschlossenen CAD-, DfAM-, ECAD- und Prototyp-Prüfungen.}
 \label{tab:audit_matrix}
-\begin{tabular}{@{}p{4.6cm}p{3.6cm}p{4.1cm}c@{}}
+\begin{tabular}{@{}p{4.6cm}p{3.5cm}p{4.2cm}c@{}}
 \toprule
 \textbf{Prüfkriterium} & \textbf{Soll-Vorgabe} & \textbf{Nachgewiesener Ist-Wert} & \textbf{Status} \\
 \midrule
-BRep-Volumenkollision (127 Solids) & \qty{0,000}{\milli\meter\cubed} & 0 Kollisionen (\qty{0,000}{\milli\meter\cubed}) & \textbf{PASS} \\
-25°-FoV-Freiheit (8$\times$ VL53L0/1XV2) & \qty{0}{\percent} Verdeckung & \qty{0,000}{\milli\meter\cubed} ab Chip-Fläche & \textbf{PASS} \\
-Montagepfade (8$\times$ Sensor + Stecker) & \qty{0,000}{\milli\meter\cubed} Blockade & \qty{0,000}{\milli\meter\cubed} (vorne \& hinten) & \textbf{PASS} \\
-Montagepfad Ein-/Aus-Schalter (-Z) & 100\,\% offen nach oben & \qty{0,000}{\milli\meter\cubed} (C-Kanal + Clip) & \textbf{PASS} \\
-Werkzeugzugang (32$\times$ M2/M3/M4) & 100\,\% frei erreichbar & \qty{0,000}{\milli\meter\cubed} Prüfzylinder & \textbf{PASS} \\
-STL-Netzintegrität (Bambu Lab P1S) & Watertight / 1 Solid & \texttt{is\_watertight=True}, 54.556~Tri. & \textbf{PASS} \\
-Liniensensor-PCB R2 (KiCad 9.0.9) & 0 ERC / 0 DRC & 0 ERC, 0 DRC, 37 Bauteile & \textbf{PASS} \\
-Hauptplatine Stufe 1 (Netzliste) & 51 Signal-Checks & 51/51 \texttt{PASS} (Stufe 2 offen) & \textbf{PASS} \\
+B-Rep-Volumenkollision (86 Solids, v10/v11) & \qty{0,000}{\milli\meter\cubed} & 0 Kollisionen (\qty{0,000}{\milli\meter\cubed}) & \textbf{PASS} \\
+25°-FoV-Freiheit \& Montagepfade & \qty{0}{\percent} Verdeckung & \qty{0,000}{\milli\meter\cubed} Blockade / Zugang frei & \textbf{PASS} \\
+STL-Netzintegrität (v10/v11, P1S) & Watertight / 1 Solid & \texttt{is\_watertight=True} (Bambu Lab P1S) & \textbf{PASS} \\
+Realer 3D-Druck Chassis~v9 (PETG) & Maßhaltig auf P1S & \qty{5}{\hour}\,\qty{38}{\minute}, \qty{174}{\gram}, +\qty{4}{\milli\meter} Standoffs & \textbf{PASS} \\
+Mainboard Rev.~2.5d (KiCad 10.0.8) & 0 ERC / 0 DRC & 0 ERC, 0 DRC, 0 unverb., 180 SMD Top & \textbf{PASS} \\
+Liniensensor R3.1 (KiCad 10.0.8) & 0 ERC / 0 DRC & 0 ERC, 0 DRC, SOT-89 Pinout korrigiert & \textbf{PASS} \\
+ESP-IDF VL53L0X-Prototyp (4$\times$) & \qty{400}{\kilo\hertz} Non-Blocking & \qty{20}{\milli\second} Budget, $\approx\qty{55}{Werte\per\second}$ & \textbf{PASS} \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+Insbesondere der erste reale Testdruck des Chassis~v9 auf dem \emph{Bambu Lab P1S} \cite{BambuLab_P1S} (\texttt{Tumbler\_Chassis\_v9\_P1S\_PETG-Basic\_v2\_Support.gcode.3mf}, \qtyproduct{135,7 x 270,4}{\milli\meter} diagonal bei \qty{45}{\degree} auf dem \qtyproduct{256 x 256}{\milli\meter}-Druckbett, \qty{0,25}{\milli\meter}/\qty{0,20}{\milli\meter} Schichthöhe, 4~Wandlinien, \qty{20}{\percent} Gyroid-Infill bei \qty{255}{\celsius} Düsen- und \qtyrange{75}{80}{\celsius} Betttemperatur) bestätigte die Druckbarkeit und den auf \qty{5,75}{\milli\meter} vergrößerten Freiraum über dem 2S-Akku. Auf dieser Basis entstanden die überarbeiteten CAD-Stände \emph{v10} und \emph{v11~Compact} (\qty{179}{\milli\meter} Länge, optimierte Bohrungen für die Platinenbefestigung).
 
 % ==============================================================================
 \section{Strukturierter Labor-Inbetriebnahme- und Testplan}
 \label{sec:testplan}
 % ==============================================================================
-Die schrittweise Inbetriebnahme der realen Hardware erfolgt nach einem fünfstufigen Laborprotokoll, um Kurzschlüsse oder Schäden an Mikrocontroller und Sensoren auszuschließen:
+Die schrittweise Inbetriebnahme der realen \emph{Rev.~2.5d}-Hardware erfolgt nach einem fünfstufigen Laborprotokoll, um Kurzschlüsse oder Schäden an Mikrocontroller und Sensoren auszuschließen:
 
 \begin{enumerate}
-  \item \textbf{Test 1 -- Spannungsversorgung \& Stromaufnahme (Power-On-Test):} Erste Bestromung der Liniensensor-Platine und Hauptplatine über ein strombegrenztes Labornetzteil (\qty{7,4}{\volt}, Strombegrenzung \qty{100}{\milli\ampere} für Sensorplatine bzw. \qty{500}{\milli\ampere} für Hauptplatine ohne Motoren). Prüfung der Spannungen \qty{3,3}{\volt} ($\pm 5\,\%$), \qty{5,0}{\volt} sowie der Spannung an den Emitterwiderständen \texttt{R1}/\texttt{R9} ($U_{R1,R9} \approx \qtyrange{0,90}{1,00}{\volt} \Rightarrow I_{\mathrm{LED}} \approx \qtyrange{19}{21}{\milli\ampere}$).
-  \item \textbf{Test 2 -- I\textsuperscript{2}C-Bus-Scan, XSHUT-Sequenz \& Oszilloskop-Pegeltest:} Überprüfung der Adresszuweisung \texttt{0x30}--\texttt{0x37} über die serielle Konsole sowie Messung der \texttt{SDA}/\texttt{SCL}-Flankenanstiegszeit $t_r$ und des Low-Pegels $V_{OL}$ bei aktivem 8-Sensor-Betrieb am Oszilloskop.
-  \item \textbf{Test 3 -- Optische Charakterisierung (CNY70 \& VL53L0X):} Aufnahme der realen Kanalspannungen \texttt{LS1}--\texttt{LS6} über weißem Untergrund und schwarzem Isolierband bei \qty{2,0}{\milli\meter} Bodenabstand sowie Distanz-Referenzmessung der LiDAR-Sensoren gegen eine matte Zielplatte bei \qtylist{100;200;400;800}{\milli\meter}.
-  \item \textbf{Test 4 -- Antriebs-Sprungantwort \& PID-Abstimmung:} Messung der realen Sprungantwort beider \emph{GA37-520}-Motoren auf $v_{\mathrm{soll}} = \qty{0,5}{\meter\per\second}$ mittels CSV-Telemetrie und Feinabstimmung von $K_p, K_i, K_d$ direkt auf dem Laborboden.
+  \item \textbf{Test 1 -- Spannungsversorgung \& Schutzschaltung (Power-On-Test):} Erste Bestromung von Liniensensor-Platine (R3.1) und Hauptplatine (Rev.~2.5d) über ein strombegrenztes Labornetzteil (\qty{7,4}{\volt} im 2S- bzw. \qty{11,1}{\volt} im 3S-Betrieb). Prüfung der Buck-Regler \texttt{AP63200WU-7} (\qty{3,31}{\volt}) und \texttt{AP63205WU} (\qty{5,0}{\volt}) \cite{Diodes_AP63203}, der \texttt{TPS3700}-Unterspannungsabschaltung, des 2S-Laders \texttt{BQ25886} \cite{TI_BQ25886} sowie der Emitterwiderstände \texttt{R1}/\texttt{R9} ($I_{\mathrm{LED}} \approx \qtyrange{19}{21}{\milli\ampere}$).
+  \item \textbf{Test 2 -- I\textsuperscript{2}C-Multiplexer, IMU \& Oszilloskop-Pegeltest:} Verifikation des \texttt{TCA9548APWR} (\texttt{0x70}) \cite{TI_TCA9548A} und des \texttt{ICM-42670-P} (\texttt{0x68}) \cite{TDK_ICM42670P} auf \texttt{GPIO13}/\texttt{GPIO14} sowie Messung der Flankenanstiegszeit $t_r$ und des Low-Pegels $V_{OL}$ bei aktivem 8-Sensor-Betrieb am Oszilloskop.
+  \item \textbf{Test 3 -- Optische Charakterisierung (CNY70 \& VL53L0X):} Aufnahme der realen Kanalspannungen \texttt{LS1}--\texttt{LS6} über weißem Untergrund und schwarzem Isolierband bei \qty{2,0}{\milli\meter} Bodenabstand \cite{Vishay_CNY70} sowie Distanz-Referenzmessung der \texttt{VL53L0X}-Sensoren \cite{ST_VL53L0X} bei \qtylist{100;200;400;800}{\milli\meter}.
+  \item \textbf{Test 4 -- Antriebs-Sprungantwort, PID-Abstimmung \& Akkulaufzeit:} Messung der realen Sprungantwort beider \emph{GA37-520}-Motoren am \texttt{TB6612FNG} \cite{Toshiba_TB6612FNG} auf $v_{\mathrm{soll}} = \qty{0,5}{\meter\per\second}$ mittels USB-C-Telemetrie, Feinabstimmung von $K_p, K_i, K_d$ auf dem Laborboden sowie Erfassung der realen Akkulaufzeit unter Last.
   \item \textbf{Test 5 -- Gesamtsystem-Parkversuche:} Durchführung von mindestens zehn reproduzierbaren autonomen Längseinpark-Versuchen bei unterschiedlichen Parklückenlängen (\qtylist{420;480;550}{\milli\meter}) und Protokollierung der Erfolgsquote sowie der finalen Positionierabweichung.
 \end{enumerate}
 
+% TODO [Team]: Nach Bestückung der Rev. 2.5d und R3.1 reale Labor- und Streckenmesswerte in Tabelle tab:messwerte_labor eintragen (Tests T1a bis T5, inkl. Akkulaufzeit und PID-Sprungantwort).
 \begin{table}[htbp]
 \centering
-\caption{Vorbereitete Messwert-Tabelle für die Labor-Inbetriebnahme (Tests 1--5).}
+\caption{Vorbereitete Messwert-Tabelle für die noch ausstehende Labor-Inbetriebnahme (Tests 1--5).}
 \label{tab:messwerte_labor}
 \begin{tabular}{@{}p{1.2cm}p{4.8cm}p{3.2cm}p{4.6cm}@{}}
 \toprule
 \textbf{Test} & \textbf{Messgröße} & \textbf{Sollbereich} & \textbf{Gemessener Laborwert} \\
 \midrule
-T1a & Versorgung \texttt{+3.3V} unter Last & \qtyrange{3,14}{3,46}{\volt} & \emph{[TODO: Multimeter-Wert]} \\
-T1b & Strangstrom $I_{\mathrm{LED}}$ an \texttt{R1} / \texttt{R9} & \qtyrange{18,0}{22,0}{\milli\ampere} & \emph{[TODO: $U_R / \qty{47}{\ohm}$]} \\
-T2a & Erkannte I\textsuperscript{2}C-Adressen (8$\times$ LiDAR) & \texttt{0x30}--\texttt{0x37} & \emph{[TODO: Konsolen-Log]} \\
-T2b & I\textsuperscript{2}C-Anstiegszeit $t_r$ / Low-Pegel $V_{OL}$ & $< \qty{300}{\nano\second}$ / $< \qty{0,4}{\volt}$ & \emph{[TODO: Oszilloskop]} \\
-T3a & CNY70 Weiß- vs. Schwarzwert ($U_{\mathrm{LS}}$) & $< \qty{0,8}{\volt}$ / $\approx \qty{2,72}{\volt}$ & \emph{[TODO: 6-Kanal-Mittel]} \\
-T3b & LiDAR-Fehler bei \qty{200}{\milli\meter} / \qty{500}{\milli\meter} & $< \pm \qty{10}{\milli\meter}$ & \emph{[TODO: Referenzmessung]} \\
-T4 & PID-Ausregelzeit $t_{95}$ / Überschwingen & $< \qty{0,4}{\second}$ / $< \qty{10}{\percent}$ & \emph{[TODO: Telemetrie-Plot]} \\
-T5 & Erfolgsquote Längseinparken ($n = 10$) & $\ge 8/10$ kollisionsfrei & \emph{[TODO: Parcours-Test]} \\
+T1a & Versorgung \texttt{+3.3V} (\texttt{AP63200WU-7}) & \qtyrange{3,14}{3,46}{\volt} & \emph{[Ausstehend: Multimeter]} \\
+T1b & Strangstrom $I_{\mathrm{LED}}$ an \texttt{R1} / \texttt{R9} & \qtyrange{18,0}{22,0}{\milli\ampere} & \emph{[Ausstehend: $U_R / \qty{47}{\ohm}$]} \\
+T2a & I\textsuperscript{2}C-Scan (\texttt{0x70}, \texttt{0x68}, 8$\times$ \texttt{0x29}) & Alle Kanäle aktiv & \emph{[Ausstehend: Konsolen-Log]} \\
+T2b & I\textsuperscript{2}C-Anstiegszeit $t_r$ / Low-Pegel $V_{OL}$ & $< \qty{300}{\nano\second}$ / $< \qty{0,4}{\volt}$ & \emph{[Ausstehend: Oszilloskop]} \\
+T3a & CNY70 Weiß- vs. Schwarzwert ($U_{\mathrm{LS}}$) & $< \qty{0,8}{\volt}$ / $\approx \qty{2,72}{\volt}$ & \emph{[Ausstehend: 6-Kanal-Mittel]} \\
+T3b & LiDAR-Fehler bei \qty{200}{\milli\meter} / \qty{500}{\milli\meter} & $< \pm \qty{10}{\milli\meter}$ & \emph{[Ausstehend: Referenz]} \\
+T4 & PID-Ausregelzeit $t_{95}$ / Akkulaufzeit & $< \qty{0,4}{\second}$ / $> \qty{30}{\minute}$ & \emph{[Ausstehend: Fahrversuch]} \\
+T5 & Erfolgsquote Längseinparken ($n = 10$) & $\ge 8/10$ kollisionsfrei & \emph{[Ausstehend: Parcours-Test]} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\todo[inline]{[TODO: Nach Fertigstellung des realen 3D-Drucks (Bambu Lab P1S) und Bestückung der Platinen hier die realen Laborwerte in Tabelle~\ref{tab:messwerte_labor} eintragen sowie 2--3 Fotos des aufgebauten Fahrzeugs und einen Oszilloskop-Screenshot der I2C-Signale ergänzen.]}
+% TODO [Team]: Fotos des bestückten Gesamtfahrzeugs (Rev. 2.5d + R3.1 im v10/v11-Chassis) und Oszilloskop-Screenshot der I2C-Signale ergänzen.
+\todo[inline]{[Team]: Nach Bestückung der Rev.~2.5d und R3.1 hier die realen Labor- und Streckenmesswerte in Tabelle~\ref{tab:messwerte_labor} nachtragen sowie Fotos des aufgebauten Fahrzeugs und einen Oszilloskop-Screenshot der I\textsuperscript{2}C-Signale ergänzen.}
 
 % ==============================================================================
 \section{Anforderungsabgleich, kritische Reflexion und Ausblick}
 \label{sec:fazit}
 % ==============================================================================
-Der Abgleich mit dem Lasten- und Pflichtenheft aus Abschnitt~\ref{sec:anforderungen} zeigt, dass sämtliche konstruktiven, schaltungstechnischen und architektonischen Kernziele (\texttt{REQ-01} bis \texttt{REQ-16}) auf Design- und Verifikationsebene vollständig erfüllt wurden. Die größten technischen Lerngewinne lagen im konsequenten Zusammenspiel aus ECAD, parametrischem CAD und Embedded-Software:
+Der Abgleich mit den konstruktiven, schaltungstechnischen und architektonischen Vorgaben zeigt, dass sämtliche Entwurfs- und Verifikationsziele (\texttt{REQ-01} bis \texttt{REQ-16}) auf CAD-, ECAD- und Prototyp-Ebene erfüllt wurden. Die wichtigsten technischen Erkenntnisse lassen sich in drei Punkten zusammenfassen:
 \begin{itemize}
-  \item Erst durch die visuelle Auswertung von Horizontalschnitten und automatisierten Montagepfad-Simulationen wurden reale Fertigungs- und Montagefallen (blockierende Heck-Querwand, nicht einschiebbarer Hauptschalter, eingeschnürte Sensor-Laschen) noch vor dem ersten 3D-Druck erkannt und in Revision~v10.0 beseitigt.
-  \item Die sorgfältige rechnerische Auslegung der Liniensensor-Platine (Thévenin-Stromsenke, \qty{2,72}{\volt}-Ausgangsteiler unterhalb der ESP32-S3-ADC1-Grenze, \qty{1,93}{\kilo\hertz}-RC-Tiefpass) vermeidet typische Störungsprobleme im Laborbetrieb von vornherein.
-  \item Die klare Aufteilung der Firmware in FreeRTOS-Tasks auf beiden Kernen des ESP32-S3 schafft eine saubere Echtzeitbasis, die auch zukünftige Erweiterungen problemlos trägt.
+  \item Erst durch konsequente B-Rep-Kollisionsprüfungen (86 Solids, \qty{0,000}{\milli\meter\cubed}) und den realen PETG-Testdruck von Chassis~v9 am \emph{Bambu Lab P1S} konnten kritische Montage- und Bauraumreserven (u.\,a. +\qty{4}{\milli\meter} Standoff-Erhöhung über dem Akku) abgesichert und in die kompakten Revisionen \emph{v10} und \emph{v11~Compact} überführt werden.
+  \item Die Überarbeitung der Hauptplatine auf \emph{Rev.~2.5d} (einseitige SMD-Bestückung auf der Oberseite, \texttt{AP63200WU-7} für \qty{3,31}{\volt}, 0~ERC-/DRC-Fehler in KiCad~10.0.8) sowie die Korrektur des SOT-89-Pinouts bei der Liniensensor-Platine \emph{R3.1} beseitigen typische Fertigungs- und Inbetriebnahmefehler bereits vor dem Bestücken.
+  \item Die bereits auf dem ESP32-Prüfstand getesteten ESP-IDF-Module (4$\times$ \texttt{VL53L0X} im Continuous-Modus mit ~55 Werten/s sowie \texttt{esp-drive-test} mit \texttt{GyroControl.h}) liefern eine verlässliche Codebasis für die finale Portierung auf den \texttt{ESP32-S3-WROOM-1-N8} mit \texttt{TCA9548APWR} und \texttt{ICM-42670-P}.
 \end{itemize}
 
-Als Ausblick für nachfolgende Jahrgänge bieten sich der Abschluss von \emph{Stufe~2} der Hauptplatine (integrierte 2S-USB-C-Ladeelektronik mit BMS-Balancing), der Austausch der \emph{VL53L0X}-Front-/Seitenmodule gegen pinkompatible \emph{VL53L1X}-Sensoren für größere Reichweiten bis \qty{4}{\meter} sowie die Anbindung einer drahtlosen Live-Telemetrie über das integrierte WLAN des ESP32-S3 zur Visualisierung der 2D-Umfeldkarte im Browser an.
+Als Ausblick für den Projektabschluss bzw. nachfolgende Jahrgänge stehen die vollständige Portierung und Regelungsabstimmung der Firmware auf \emph{Rev.~2.5d}, die Validierung des 2S-USB-C-Ladebetriebs über den \texttt{BQ25886}, der optionale Einsatz pinkompatibler \emph{VL53L1X}-Sensoren \cite{ST_VL53L1X} für Reichweiten bis \qty{4}{\meter} sowie eine drahtlose WLAN-Live-Telemetrie zur Visualisierung der 2D-Umfeldkarte im Browser im Fokus.
