@@ -93,7 +93,7 @@
 	(property "AUTHOR2" "Stefan Kummer")
 	(property "AUTHOR3" "Franz Patz")
 	(property "COMPANY" "HTL BULME Graz-Gösting")
-	(property "REVISION" "2.5d PROTOTYP")
+	(property "REVISION" "2.5e PROTOTYP")
 	(property "TITLE" "Tumbler 2 - stage 2")
 	(variants
 		(variant
@@ -46319,7 +46319,7 @@
 			(justify left mirror)
 		)
 	)
-	(gr_text "TUMBLER Hauptplatine Rev 2.5d"
+	(gr_text "TUMBLER Hauptplatine Rev 2.5e"
 		(at 150 100 0)
 		(layer "B.SilkS")
 		(uuid "f036d591-f54e-42ec-8b90-51a2030e6e00")
@@ -48688,14 +48688,6 @@
 		(uuid "5903ca27-b794-4402-9f7d-cac96a3d0e63")
 	)
 	(segment
-		(start 128.749999 127.919999)
-		(end 127.349999 127.919999)
-		(width 0.3)
-		(layer "F.Cu")
-		(net "GND")
-		(uuid "5a77f560-d90b-4b6e-a6ae-755931356117")
-	)
-	(segment
 		(start 156.415 142.75)
 		(end 157.101 142.338)
 		(width 0.3)
@@ -48726,6 +48718,14 @@
 		(layer "F.Cu")
 		(net "GND")
 		(uuid "601af35d-84d6-4064-abe6-16041eb8c360")
+	)
+	(segment
+		(start 128.749999 127.969999)
+		(end 126.799999 127.969999)
+		(width 0.3)
+		(layer "F.Cu")
+		(net "GND")
+		(uuid "6102be2d-d716-456f-a01d-adb86ca1214d")
 	)
 	(segment
 		(start 169.5 116.425)
@@ -48840,6 +48840,14 @@
 		(uuid "746cb8ee-7729-4582-8f2c-4dc6748935a2")
 	)
 	(segment
+		(start 129.05 128.02)
+		(end 128.749999 127.969999)
+		(width 0.3)
+		(layer "F.Cu")
+		(net "GND")
+		(uuid "74f0b6ac-0c0a-4185-8fc5-31a19ecff7d3")
+	)
+	(segment
 		(start 142.162 132.5)
 		(end 141.162 132.5)
 		(width 0.3)
@@ -48952,14 +48960,6 @@
 		(uuid "889e1938-c0ac-4ec1-8b23-c25ee6981223")
 	)
 	(segment
-		(start 132.849999 85.524999)
-		(end 132.349999 85.524999)
-		(width 0.3)
-		(layer "F.Cu")
-		(net "GND")
-		(uuid "8a5c2a85-87ef-43eb-a946-492e96304250")
-	)
-	(segment
 		(start 137.415 142.75)
 		(end 138.101 142.338)
 		(width 0.3)
@@ -49062,14 +49062,6 @@
 		(layer "F.Cu")
 		(net "GND")
 		(uuid "9d194e54-6d42-439e-ab52-076966de8124")
-	)
-	(segment
-		(start 132.349999 85.524999)
-		(end 132.049999 85.824999)
-		(width 0.3)
-		(layer "F.Cu")
-		(net "GND")
-		(uuid "9e37e5fc-6618-4fc2-9d4d-b0705bb4a458")
 	)
 	(segment
 		(start 127.718 94.354)
@@ -49224,14 +49216,6 @@
 		(uuid "b6f7fbfa-1dd9-4729-a595-576c7c8be8a0")
 	)
 	(segment
-		(start 127.349999 127.919999)
-		(end 127.249999 127.819999)
-		(width 0.3)
-		(layer "F.Cu")
-		(net "GND")
-		(uuid "b8a8a758-c4c1-4f98-894a-da0cc221d7ba")
-	)
-	(segment
 		(start 129.775 107)
 		(end 130.675 107)
 		(width 0.3)
@@ -49262,6 +49246,14 @@
 		(layer "F.Cu")
 		(net "GND")
 		(uuid "ba4a0779-4c67-4ca1-b1f6-977ca81fb064")
+	)
+	(segment
+		(start 133.25 85.225)
+		(end 133.5 85.674999)
+		(width 0.3)
+		(layer "F.Cu")
+		(net "GND")
+		(uuid "bb4bff9f-2c4d-4978-ae5a-6c427dbf64a6")
 	)
 	(segment
 		(start 158 108.525)
@@ -49486,6 +49478,14 @@
 		(layer "F.Cu")
 		(net "GND")
 		(uuid "de41a093-d886-4a89-84a8-c82ded1eb667")
+	)
+	(segment
+		(start 133.5 85.674999)
+		(end 134.15 86.324999)
+		(width 0.3)
+		(layer "F.Cu")
+		(net "GND")
+		(uuid "de498bdb-0864-4b8b-b83f-a2492c901e66")
 	)
 	(segment
 		(start 147.975 108)
@@ -50320,6 +50320,14 @@
 		(uuid "8052c2ff-a45b-40bd-a117-1bbc012d628c")
 	)
 	(via
+		(at 134.15 86.324999)
+		(size 0.6)
+		(drill 0.3)
+		(layers "F.Cu" "B.Cu")
+		(net "GND")
+		(uuid "816e5f09-e8da-4a1c-84d5-9020842c2d0c")
+	)
+	(via
 		(at 190.066 118.361)
 		(size 0.6)
 		(drill 0.3)
@@ -50520,14 +50528,6 @@
 		(uuid "a42a3f07-d453-4db4-87b7-ab1967138f77")
 	)
 	(via
-		(at 127.249999 127.819999)
-		(size 0.6)
-		(drill 0.3)
-		(layers "F.Cu" "B.Cu")
-		(net "GND")
-		(uuid "a457a1ee-f2ac-453c-8c2d-6ddb6e7dcc58")
-	)
-	(via
 		(at 159 107)
 		(size 0.6)
 		(drill 0.3)
@@ -50542,6 +50542,14 @@
 		(layers "F.Cu" "B.Cu")
 		(net "GND")
 		(uuid "a4940ecd-5d0c-4822-bf86-6d61fa09bc69")
+	)
+	(via
+		(at 126.799999 127.969999)
+		(size 0.6)
+		(drill 0.3)
+		(layers "F.Cu" "B.Cu")
+		(net "GND")
+		(uuid "a62f70f2-b778-4170-94ad-812a969ae5ac")
 	)
 	(via
 		(at 130.675 107)
@@ -50870,14 +50878,6 @@
 		(layers "F.Cu" "B.Cu")
 		(net "GND")
 		(uuid "e0d1f4c8-fb22-46b9-8d23-7022d05d4fc5")
-	)
-	(via
-		(at 132.049999 85.824999)
-		(size 0.6)
-		(drill 0.3)
-		(layers "F.Cu" "B.Cu")
-		(net "GND")
-		(uuid "e2f2c22f-21b7-489e-a24b-fb64b3fcae79")
 	)
 	(via
 		(at 188.893 102.892)

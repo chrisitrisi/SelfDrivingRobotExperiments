@@ -1,4 +1,4 @@
-# Tumbler – Hauptplatine Rev. 2.5d (Schaltplan + Layout)
+# Tumbler – Hauptplatine Rev. 2.5e (Schaltplan + Layout)
 
 Das Projekt über **Tumbler2_Redesign.kicad_pro** in KiCad 10 öffnen. **Tumbler2_Redesign.pdf** zeigt die acht aktuellen Blätter (Rev. 2.5d, 03.12.2026).
 
@@ -15,6 +15,10 @@ Bis auf den 2S/3S-Block (R87–R92, D14) und C30 sind alle Bauteile auf der Ober
 C69 sitzt weiter von der H4-Stütze entfernt. Der NTC-Anschluss an TP8 wurde neu geführt und die benachbarte Kupferengstelle beseitigt. Die zwei Massevias nahe D14.2 liegen außerhalb der Lötfläche. Für die Passprobe mit Akku und Kabelbaum steht im Mechanikordner eine bestückte 3S-Baugruppe zur Verfügung.
 
 ### Frühere Revisionen
+
+- **Rev. 2.5e (09.12.2026)**
+  - Zwei GND-Vias aus 2.5d lagen in fremden Pads (C66 Pad 2, Rand von C61 Pad 2). Neu gesetzt: GND-Anbindung von C72 und C71 mit Via neben den Pads. Gefunden im Review von Fable.
+  - KiCad 10.0.8: DRC 0 Fehler, 0 offene Verbindungen, 0 Paritätsfehler (Pruefung/DRC_Rev2.5e.json). Gerber und Bohrdaten neu, BOM/CPL unverändert.
 
 - **Rev. 2.5d (03.12.2026)**
   - R79–R86 (I²C-Pull-ups CH4–CH7), C69–C71 (5 V an J12–J15) und C72 (U9-Eingang) von der Unter- auf die Oberseite verschoben und neu angebunden (14 zusätzliche Vias). Unten bleiben nur der 2S/3S-Block R87–R92/D14 und C30 (Bootstrap direkt unter U12) → JLC-Auftrag nur Oberseite möglich.
