@@ -163,3 +163,8 @@ KiCad 10.0.8 (kicad-cli, Zonen neu gefüllt): DRC 0 Fehler, 0 offene Verbindunge
 Warnungen außer Bibliotheks-Hinweisen: 17 silk_overlap, 14 silk_over_copper, 14 silk_edge_clearance, 5 track_dangling (wie 2.5c).
 ERC 0 Fehler (ERC_Rev2.5d.json; footprint_link_issues nur wegen fehlender globaler Bibliotheken auf dem Prüfrechner).
 Gerber gegen 2.5c: Kontur pixelgleich, Unterschiede nur an den verschobenen Teilen.
+
+Rev 2.5e (09.12.2026)
+=====================
+Vias in Pads aus 2.5d beseitigt: GND-Vias von C72 (war am Rand C61.2) und C71 (war in C66.2) neben die Pads gesetzt.
+Prüfung: kein neues Via berührt ein fremdes SMD-Pad (auch mit 0,1 mm Rand). DRC 0 Fehler, 0 offen, 0 Parität (DRC_Rev2.5e.json).
