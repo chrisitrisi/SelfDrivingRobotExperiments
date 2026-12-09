@@ -1,4 +1,4 @@
-# Hauptplatine Rev. 2.5d bei JLCPCB bestellen
+# Hauptplatine Rev. 2.5e bei JLCPCB bestellen
 
 ## Dateien für den Upload
 

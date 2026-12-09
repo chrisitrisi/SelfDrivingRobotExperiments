@@ -17,7 +17,7 @@ Die hochgeladene Datei enthielt den älteren Aufbau mit J1–J4, ohne Widerstand
 - `Tumbler_Sensor.kicad_sym` und `sym-lib-table`: mitgeliefertes CNY70-Symbol; zusammen mit dem Projekt im selben Ordner lassen.
 - `Liniensensor.pdf`: Ansicht des Schaltplans.
 - `Stueckliste.csv`: Einzelbauteile mit Wert, Footprint, Hersteller, Bestellnummer, Belastbarkeit und Datenblatt-Link; Semikolon als Trennzeichen.
-- `Pruefung.txt`: Ergebnisse der elektrischen und strukturellen Prüfung.
+- `Pruefung/Pruefung.txt`: Ergebnisse der elektrischen und strukturellen Prüfung.
 - Dieses Dokument: Auslegung, Anschlussbelegung und Messungen am Prototyp.
 
 Am einfachsten das vollständige ZIP in einen eigenen Ordner entpacken und `Liniensensor.kicad_pro` öffnen. Bei Übernahme in ein anderes Projekt auch die lokale Symbolbibliothek und ihren Eintrag übernehmen; eine dort bereits vorhandene `sym-lib-table` nicht ungeprüft überschreiben. Das Paket enthält jetzt das vollständig geroutete PCB, lokale Symbol-/Footprint-Bibliotheken, 3D-Modelle und Fertigungsdaten. Die verwendeten offiziellen KiCad-Bibliotheksdateien sind beigelegt. Siehe `Montage_und_Layout.pdf` für Lochbild, Höhe und Halter.
