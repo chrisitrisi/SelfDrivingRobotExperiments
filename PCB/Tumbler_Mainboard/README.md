@@ -50,7 +50,7 @@ C69 sitzt weiter von der H4-Stütze entfernt. Der NTC-Anschluss an TP8 wurde neu
   - Leistungsbahnen BAT_RAW, PROT_SRC, BAT_FUSED, PACK_SAFE, VBAT_SW überwiegend auf 0,6–0,65 mm verbreitert, wo der Abstand es zulässt (Motornetze M1/M2 meist noch 0,4 mm).
   - DRC-Korrekturen aus der Testkopie übernommen (SDA5-Verbindung, J4-VBUS-Brücke, ENCB_B aus der Antennensperrfläche, doppelte Via, Netznamen/Felder), Abstandsregel 0,125 mm. ERC-Kosmetik in peripherals (Encoder-Stummel) behoben.
   - Prüfung mit kicad-cli: **ERC 0, DRC 0 offene Verbindungen, 0 Abstands-, 0 Paritätsfehler.** Verbleibend: 8 × Lochabstand am USB-C-Footprint J4 (Herstellerfootprint, akzeptiert) und 7 bekannte Courtyard-Überlappungen (J12/J13, H4–J12/J13, U9/J12, C41/U13, U11/C31, U3/J6).
-  - Firmware: `Hinweise_Software_Rev2.5.md`, Issue-Entwurf `Issue_Software_2S3S_Akku.md`.
+  - Firmware: `Software/Hinweise_Software_Rev2.5.md`, Issue-Entwurf `Software/Issue_Software_2S3S_Akku.md`.
 - Rev. 2.4b (18.11.2026): Akkustecker J1 von Molex Micro-Fit 4-polig auf JST XH 2-polig (B2B-XH-A) geändert, damit die vorhandenen 2S-Akkus direkt passen. Onboard-Laden ist ohne NTC gesperrt, die Akkus werden extern geladen.
 - Rev. 2.4 (12.11.2026): 8 ToF-Ports J8–J15 (J12-Leiste ersetzt durch Lötpads J12–J15, Pull-ups R79–R86, Abblockung C69–C71 auf der Unterseite), Multiplexer-RESET MUX_RSTn an GPIO37, Schaltplanblätter übersichtlich neu gezeichnet (GND nach unten, 3,3 V/5 V nach oben). Firmware-Hinweise damals: Hinweise_Software_Rev2.4.md (jetzt im Backup-Ordner) und GitHub-Issue.
 - Rev. 2.3 (11.11.2026): ToF-Vorgaben der Software umgesetzt – TCA9548A (8 Kanäle), J8–J11 als Lötpads für GY-530-Kabel (VIN = +5 V, GND, SCL, SDA), J12 für CH4–CH7, alle I²C-Pull-ups 2,2 kΩ an +3,3 V. 

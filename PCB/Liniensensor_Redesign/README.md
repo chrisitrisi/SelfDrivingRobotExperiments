@@ -7,7 +7,7 @@ Alle Unterordner zusammenlassen.
 
 **R3 (26.11.2026):** Läuft an 2S **und** 3S (VBAT_SW 6,0–12,6 V, Spitzen 13,5 V) ohne Umbau. Q1/Q2 jetzt BCX56-16 (SOT-89) statt BC817-40, Basisteiler R2/R3/R7/R8 470 Ω statt 1 kΩ. Details und Rechnung: `Hinweise.md`. Gerber, Bohrdaten, Ansichten und `Mechanik/Liniensensor.step` sind auf R3 aktualisiert (KiCad 10).
 
-Noch nicht nachgezogen: `Montage_und_Layout.pdf` nennt als Versorgung noch „2S“ (Mechanik/Lochbild darin unverändert gültig). Der Unterordner `Liniensensor_Redesign/` ist eine ältere Kopie (Schaltung R1, BC817) und nicht der aktuelle Stand.
+Noch nicht nachgezogen: `Montage_und_Layout.pdf` nennt als Versorgung noch „2S“ (Mechanik/Lochbild darin unverändert gültig). Die ältere Kopie (Schaltung R1, BC817) liegt im Archiv unter `PCB/Archiv/Liniensensor_R1/`.
 
 - `Liniensensor.kicad_pcb`: vollständig geroutete Sensorplatine, 76 × 32 mm.
 - `Liniensensor.kicad_sch` / `Liniensensor.pdf`: Schaltplan.
@@ -16,7 +16,7 @@ Noch nicht nachgezogen: `Montage_und_Layout.pdf` nennt als Versorgung noch „2S
 - `Fertigung/`: Gerber, PTH-/NPTH-Bohrdateien und Bohrbericht für diesen Prototyp.
 - `Stueckliste.csv` und `Hinweise.md`: Bauteile, elektrische Auslegung und Pinbelegung.
 - `Ansichten/`: tatsächliche CAD-Ansichten.
-- `Pruefung.txt`, `Layoutpruefung.json`, `ERC.json`, `DRC.json`: Prüfstand.
+- `Pruefung/` (`Pruefung.txt`, `Layoutpruefung.json`, `ERC.json`, `DRC.json`): Prüfstand.
 - `symbols/`, `footprints/`, `3dmodels/`, lokale Bibliothekstabellen: mitgelieferte Bibliotheken.
 - `Lizenzen/`: KiCad-Bibliothekslizenzen und Quellen.
 
