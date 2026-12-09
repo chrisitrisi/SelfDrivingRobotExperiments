@@ -1,15 +1,43 @@
-# Schnittstellen am Modellfahrzeug
+# Schnittstellen zwischen Hardware, Software und 3D-Design
 
-Die Tabelle unterscheidet vorhandene Versuche und offene Entscheidungen für die neue Platine. Sobald die beteiligten Rollen einen Wert vereinbart haben, tragt ihn hier mit Einheit, Platinen- oder Modellrevision und Link zur Quelldatei bzw. Entscheidung ein.
+Hier steht, was die drei Bereiche voneinander brauchen und wo die verbindlichen Angaben liegen. Bei Widerspruch gilt die verlinkte Quelldatei im jeweiligen Branch.
 
-| Schnittstelle | Stand | Nächste Abstimmung |
-| --- | --- | --- |
-| PCB ↔ 3D-Modell | Die Fahrzeugbasis ist vorgegeben. Platinenumriss, Befestigungspunkte, Einbauhöhe und Steckerfreiraum der neuen PCB sind hier noch offen. | Hardware und 3D-Design vereinbaren Bezugspunkt, Orientierung und Maße in mm. |
-| PCB ↔ Firmware | ESP-IDF-Code zur Sensorerprobung ist vorhanden. Die Pinbelegung der neuen PCB ist offen. | Hardware und Software gleichen Netzname, Steckerpin, GPIO, Signalrichtung und Pegel mit derselben Schaltplanrevision ab. |
-| Optionale Abstandssensoren | Ein Versuch liest vier VL53L0X über I²C mit einzelnen XSHUT-Leitungen aus. Auswahl und Anzahl für das Fahrzeug sind offen. | Software dokumentiert den Versuch. Hardware und 3D-Design prüfen Anschluss, Platz und Sichtfeld, sobald ein Sensor ausgewählt ist. |
+## Hauptplatine ↔ Chassis
 
-**Quellen im Repository**
+| Was | Stand | Quelle (Branch `PCB`) |
+|---|---|---|
+| Platinenumriss und Bohrungen | 77 × 80,5 mm, 4 Bohrungen 3 mm (H1–H4) | [`Mechanik/Kontur_und_4_Bohrungen.dxf`](https://github.com/chrisitrisi/SelfDrivingRobotExperiments/tree/PCB/PCB/Tumbler_Mainboard/Mechanik) |
+| Steckerpositionen (mm, Ursprung links unten, Y nach oben) | J1 Akku, J2 Liniensensor, J4 USB-C, J6/J7 Motoren, J8–J15 ToF, SW4 RUN/OFF | [`Mechanik/Gehauese_Bezugspunkte.csv`](https://github.com/chrisitrisi/SelfDrivingRobotExperiments/blob/PCB/PCB/Tumbler_Mainboard/Mechanik/Gehauese_Bezugspunkte.csv) |
+| 3D-Modelle der Platinen | Hauptplatine bestückt und unbestückt, Liniensensor | [`Tumbler_Mainboard/Mechanik`](https://github.com/chrisitrisi/SelfDrivingRobotExperiments/tree/PCB/PCB/Tumbler_Mainboard/Mechanik), [`Liniensensor_Redesign/Mechanik`](https://github.com/chrisitrisi/SelfDrivingRobotExperiments/tree/PCB/PCB/Liniensensor_Redesign/Mechanik) |
+| Antenne | ESP32-S3-Antenne ragt rechts ca. 6 mm über die Kante, davor kein Metall | `Gehauese_Bezugspunkte.csv` (U3) |
+| Chassis | v11 Kompakt mit Domen H1–H4, Akkufach, Schalter- und Liniensensor-Halterung | Branch [`3D_Design`](https://github.com/chrisitrisi/SelfDrivingRobotExperiments/tree/3D_Design) |
 
-- [Sensorversuch in Main_code](https://github.com/chrisitrisi/SelfDrivingRobotExperiments/blob/78c78468693d7f15c1a7e84a13207e0a665c569f/main/main.cpp)
-- [Sensorversuch mit Abfrage auf neue Messwerte](https://github.com/chrisitrisi/SelfDrivingRobotExperiments/blob/6a9f93ee37eea623016d59b57d197092d671ae79/main/main.cpp)
-- [KiCad-Unterlagen](https://github.com/chrisitrisi/SelfDrivingRobotExperiments/tree/PCB/PCB) und [Mechanikmodelle](https://github.com/chrisitrisi/SelfDrivingRobotExperiments/tree/3D_Design/3D_Design-Modelling)
+## Hauptplatine ↔ Firmware
+
+| Was | Stand | Quelle (Branch `PCB`) |
+|---|---|---|
+| Controller | ESP32-S3-WROOM-1-N8 (8 MB Flash, kein PSRAM), Programmieren über USB-C (GPIO 19/20), UART0 an J3 | [`README_Schaltplan.md`](https://github.com/chrisitrisi/SelfDrivingRobotExperiments/blob/PCB/PCB/Tumbler_Mainboard/README_Schaltplan.md) |
+| Pinbelegung aller GPIOs | Motoren, Encoder, Liniensensor, I²C, LEDs, Taster, Akkumessung | `README_Schaltplan.md`, [`Pinbelegung.csv`](https://github.com/chrisitrisi/SelfDrivingRobotExperiments/blob/PCB/PCB/Tumbler_Mainboard/Pinbelegung.csv) (Liniensensor) |
+| I²C | SDA GPIO 13, SCL GPIO 14, IMU ICM-42670-P = 0x68, Multiplexer TCA9548A = 0x70 | `README_Schaltplan.md` |
+| Akku 2S/3S | Akkutyp beim Start erkennen, Abschaltung je Zelle, PWM an Akkuspannung anpassen, Bremsrampen | [`Software/Hinweise_Software_Rev2.5.md`](https://github.com/chrisitrisi/SelfDrivingRobotExperiments/tree/PCB/PCB/Tumbler_Mainboard/Software) |
+| Firmware | ESP-IDF (C++), VL53L0X-Komponente; vorhandener Code noch für den alten ESP32-WROOM-32E (SDA 21 / SCL 22) | Branch [`code`](https://github.com/chrisitrisi/SelfDrivingRobotExperiments/tree/code), Issue #3 |
+
+## ToF-Abstandssensoren
+
+Acht VL53L0X (GY-530) hängen über den I²C-Multiplexer TCA9548A an der Hauptplatine, je Sensor ein Kanal, alle mit Adresse 0x29, ohne XSHUT. Vor jedem Zugriff genau einen Kanal aktivieren.
+
+| Anschluss | Kanal | Lage auf der Platine | Einbauort am Chassis |
+|---|---|---|---|
+| J8 | CH0 | vorne | vorne |
+| J9 | CH1 | rechts vorne | rechts vorne |
+| J10 | CH2 | rechts Mitte | rechts Mitte |
+| J11 | CH3 | rechts hinten | rechts hinten |
+| J12, J13 | CH4, CH5 | vorne links | offen |
+| J14 | CH6 | Hinterkante | offen |
+| J15 | CH7 | hinten links | offen |
+
+Lötpads je Anschluss: 1 VIN (+5 V), 2 GND, 3 SCL, 4 SDA. Das Chassis v11 hat noch keine Halterungen für die ToF-Sensoren; Einbauorte und Kabellängen stimmen Hardware und 3D-Design ab.
+
+## Liniensensor
+
+Eigene Platine, 6 Kanäle (CNY70), Anschluss J2 (JST GH 10-polig) an GPIO 4, 5, 6, 7, 9, 10 (alle ADC1). Läuft an 2S und 3S ohne Umbau. Quelle: [`PCB/Liniensensor_Redesign`](https://github.com/chrisitrisi/SelfDrivingRobotExperiments/tree/PCB/PCB/Liniensensor_Redesign).
