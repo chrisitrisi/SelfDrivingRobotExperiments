@@ -2,7 +2,7 @@
 
 **Status 26.11.2026: Chassis mit Version 2 erfolgreich gedruckt.** Version 1 (ohne Stützen, Standard-Erstschicht) hat sich in der ersten Schicht gelöst und ist nicht mehr im Repo.
 
-Stand 19.11.2026. Grundlage: `3D_Modellfahrzeug_SelfdrivingRobotExperiment_v3_LiDar_V2_integrated.stl` (Revision v9.0, Commit 7c8b8c3).
+Stand 19.11.2026. Grundlage: `../Archiv/v1_bis_v8/3D_Modellfahrzeug_SelfdrivingRobotExperiment_v3_LiDar_V2_integrated.stl` (Revision v9.0, Commit 7c8b8c3).
 
 ## Dateien
 
