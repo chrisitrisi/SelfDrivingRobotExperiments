@@ -46,8 +46,7 @@ fabrication-toolkit-options.json
 *.rpt
 
 # ---------------------------------------------------------------
-# KI-Assistenten (Notizen, Übergaben, lokale Einstellungen)
-# AGENTS.md und CLAUDE.md auf master sind Teamregeln und bleiben drin.
+# Lokale Notizen und Editor-/Tool-Einstellungen
 # ---------------------------------------------------------------
 KI_Notizen.md
 *_Uebergabe*.md
