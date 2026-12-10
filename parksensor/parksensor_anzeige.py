@@ -3,17 +3,21 @@ import os
 import tkinter as tk
 from tkinter import messagebox
 
-# Sensor: Name, Mittelpunkt der Boegen (relativ zur Automitte), Richtung in Grad, Breite des Bogens, Start-Radius
+# Sensor: Name, Position am Auto (relativ zur Automitte), Richtung in Grad, Breite des Bogens, Start-Radius
 SENSOREN = [
-    ("Vorne",  (0, -60), 90,  70, 66),
-    ("Rechts", (0, 0),   0,   50, 75),
-    ("Hinten", (0, 60),  270, 70, 66),
-    ("Links",  (0, 0),   180, 50, 75),
+    ("Vorne links",   (-50, -105), 135, 40, 14),
+    ("Vorne",         (0, -115),   90,  40, 14),
+    ("Vorne rechts",  (50, -105),  45,  40, 14),
+    ("Rechts",        (60, 0),     0,   40, 14),
+    ("Hinten rechts", (50, 105),   315, 40, 14),
+    ("Hinten",        (0, 115),    270, 40, 14),
+    ("Hinten links",  (-50, 105),  225, 40, 14),
+    ("Links",         (-60, 0),    180, 40, 14),
 ]
 
-SEGMENTE = 5
-SEG_DICKE = 18
-SEG_ABSTAND = 5
+SEGMENTE = 10
+SEG_DICKE = 8
+SEG_ABSTAND = 3
 FARBE_AUS = "#333333"
 HINTERGRUND = "#111111"
 
@@ -33,11 +37,11 @@ class ParkAnzeige(tk.Frame):
     def __init__(self, master, max_cm, zurueck):
         super().__init__(master, bg=HINTERGRUND)
         self.max_cm = max_cm
-        self.cx, self.cy = 350, 330
+        self.cx, self.cy = 380, 370
 
         tk.Label(self, text="Parksensoren", fg="white", bg=HINTERGRUND,
                  font=("Arial", 18, "bold")).pack(anchor="w", padx=15, pady=(10, 0))
-        self.canvas = tk.Canvas(self, width=700, height=660, bg=HINTERGRUND, highlightthickness=0)
+        self.canvas = tk.Canvas(self, width=760, height=740, bg=HINTERGRUND, highlightthickness=0)
         self.canvas.pack()
         self.warnung = tk.Label(self, text="", fg="#ffcc00", bg=HINTERGRUND, font=("Arial", 14, "bold"))
         self.warnung.pack(pady=5)
@@ -70,11 +74,11 @@ class ParkAnzeige(tk.Frame):
 
     def erzeuge_text(self, sensor):
         name, (dx, dy), richtung, _, r0 = sensor
-        r = r0 + SEGMENTE * (SEG_DICKE + SEG_ABSTAND) + 25
+        r = r0 + SEGMENTE * (SEG_DICKE + SEG_ABSTAND) + 28
         w = math.radians(richtung)
         x = self.cx + dx + r * math.cos(w)
         y = self.cy + dy - r * math.sin(w)
-        return self.canvas.create_text(x, y, text=name, fill="white", font=("Arial", 11, "bold"))
+        return self.canvas.create_text(x, y, text=name, fill="white", font=("Arial", 10, "bold"), justify="center")
 
     def setze_abstaende(self, abstaende):
         naechster = min(abstaende)
@@ -101,23 +105,24 @@ class EingabeFenster(tk.Frame):
     def __init__(self, master, start, werte, max_cm):
         super().__init__(master, padx=30, pady=20)
         tk.Label(self, text="Abstaende eingeben (in cm)", font=("Arial", 16, "bold")).grid(
-            row=0, column=0, columnspan=2, pady=(0, 15))
+            row=0, column=0, columnspan=4, pady=(0, 15))
         self.felder = []
         for i, (name, *_) in enumerate(SENSOREN):
-            tk.Label(self, text=f"{name}:", font=("Arial", 12)).grid(row=i + 1, column=0, sticky="e", pady=4)
-            e = tk.Entry(self, width=10, font=("Arial", 12))
+            zeile, spalte = i % 4 + 1, (i // 4) * 2
+            tk.Label(self, text=f"{name}:", font=("Arial", 12)).grid(row=zeile, column=spalte, sticky="e", pady=4)
+            e = tk.Entry(self, width=8, font=("Arial", 12))
             e.insert(0, str(werte[i]))
-            e.grid(row=i + 1, column=1, pady=4, padx=5)
+            e.grid(row=zeile, column=spalte + 1, pady=4, padx=(5, 20))
             self.felder.append(e)
 
         tk.Label(self, text="Max. Reichweite:", font=("Arial", 12)).grid(row=6, column=0, sticky="e", pady=(15, 4))
-        self.max_feld = tk.Entry(self, width=10, font=("Arial", 12))
+        self.max_feld = tk.Entry(self, width=8, font=("Arial", 12))
         self.max_feld.insert(0, str(max_cm))
-        self.max_feld.grid(row=6, column=1, pady=(15, 4), padx=5)
+        self.max_feld.grid(row=6, column=1, pady=(15, 4), padx=(5, 20))
 
         self.start = start
         tk.Button(self, text="Anzeigen", font=("Arial", 12, "bold"), command=self.ok).grid(
-            row=7, column=0, columnspan=2, pady=15)
+            row=7, column=0, columnspan=4, pady=15)
         master.bind("<Return>", lambda _: self.ok())
 
     def ok(self):
@@ -137,7 +142,7 @@ class App:
         self.root = tk.Tk()
         self.root.title("Parksensor-Anzeige")
         self.root.configure(bg=HINTERGRUND)
-        self.werte = [80, 25, 50, 8]
+        self.werte = [30, 80, 100, 25, 60, 45, 8, 120]
         self.max_cm = 100
         self.seite = None
         self.zeige_eingabe()
@@ -145,15 +150,16 @@ class App:
     def wechsle(self, neue_seite):
         if self.seite:
             self.seite.destroy()
-        self.root.unbind("<Return>")
         self.seite = neue_seite
         self.seite.pack(fill="both", expand=True)
 
     def zeige_eingabe(self):
+        self.root.unbind("<Return>")
         self.wechsle(EingabeFenster(self.root, self.zeige_anzeige, self.werte, self.max_cm))
 
     def zeige_anzeige(self, werte, max_cm):
         self.werte, self.max_cm = werte, max_cm
+        self.root.unbind("<Return>")
         self.anzeige = ParkAnzeige(self.root, max_cm, self.zeige_eingabe)
         self.wechsle(self.anzeige)
         self.anzeige.setze_abstaende(werte)
