@@ -27,7 +27,7 @@ build/
 # Dokumentation branch workspace
 Dokumentation/
 
-# KI-Notizen und KiCad-Reste (lokal)
+# Lokale Notizen, Tool-Einstellungen und KiCad-Reste
 KI_Notizen.md
 *_Uebergabe*.md
 .claude/
